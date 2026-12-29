@@ -77,6 +77,7 @@ All copy lives in `src/data/`. No prose is hardcoded in components.
 | `site.ts` | Production URL, name, role, meta description, contact links, navigation. |
 | `profile.ts` | Hero copy, the hero structure and its captions, engineering philosophy, skills, career timeline, leadership. |
 | `projects.ts` | Every project: problem, architecture, contribution, engineering notes, diagrams, evidence, caveats. |
+| `wall.ts` | Order and width of the project blocks on the homepage. "More work" follows the same order. |
 | `resume.ts` | CV roles and bullets. Composed from `projects.ts` so the two cannot silently diverge. |
 | `types.ts` | The content model. Read this first. |
 
@@ -109,6 +110,7 @@ src/
   layouts/       BaseLayout: head, SEO, structured data, theme bootstrap
   components/    Header, Footer, ThemeToggle, Structure (the hero),
                  ProjectBlock, Exhibit (one drawing per project),
+                 PrincipleDrawing (one per principle),
                  ArchitectureDiagram
   pages/
     index.astro           homepage
@@ -127,7 +129,7 @@ public/
 
 The homepage headline is drawn literally: what I built is the bottom row of blocks, what depends on it rests on top, and taking a foundation away drops everything above it. `STRUCTURE` in `profile.ts` drives it. Only add a dependency there that `projects.ts` can source.
 
-The rest of the page is built from the same blocks. `WALL` in `index.astro` sets the order and width of each project block; the build fails if a project is missing from it. A project's `tone` in `projects.ts` sets the colour of its block and its page. A new project also needs a drawing in `Exhibit.astro`.
+The rest of the page is built from the same blocks. `WALL` in `src/data/wall.ts` sets the order and width of each project block; the build fails if a project is missing from it. A project's `tone` in `projects.ts` sets the colour of its block and its page. A new project also needs a drawing in `Exhibit.astro`.
 
 In the hero, `load` (dark red) is something I built and `rest` (yellow) is something standing on it. `sky` is the page header colour, and the heavy line under it is the ground. `public/og.png` shows the same structure and is a static image, so update it by hand if the hero changes.
 

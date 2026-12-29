@@ -18,10 +18,10 @@ const years = experienceLabel();
 <BaseLayout title="Resume" path="/resume" noindex bare>
   <div class="resume-actions mx-auto max-w-[52rem] px-6 py-6 print:hidden">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <a href="/" class="link-underline inline-block py-1.5 text-sm text-ink-soft">Back to site</a>
+      <a href="/" class="link-underline inline-block py-1.5">Back to site</a>
       <button
         type="button"
-        class="button button-solid cursor-pointer"
+        class="button button-solid"
         data-print
       >
         Save as PDF
@@ -39,12 +39,12 @@ const years = experienceLabel();
       <p class="mt-2 text-base text-ink-soft">{SITE.role}</p>
       {/* Real anchors, not text: these stay clickable in the saved PDF. */}
       <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.8rem] text-muted">
-        <li><a href={`mailto:${CONTACT.email}`} class="hover:text-accent-ink">{CONTACT.email}</a></li>
+        <li><a href={`mailto:${CONTACT.email}`} class="link-underline print:no-underline">{CONTACT.email}</a></li>
         <li>{CONTACT.location}</li>
         {
           CONTACT.links.map((link) => (
             <li>
-              <a href={link.href} class="hover:text-accent-ink">
+              <a href={link.href} class="link-underline print:no-underline">
                 {link.href.replace('https://', '')}
               </a>
             </li>

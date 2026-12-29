@@ -1,0 +1,81 @@
+---
+/** One drawing per principle in `APPROACH`. Decorative: the text says the same. */
+interface Props {
+  name: 'config' | 'rules' | 'failure' | 'boundary';
+}
+
+const { name } = Astro.props;
+
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+/* The kinds of rule both engines read, in plain words. */
+const RULES = [
+  ['If KYC is done', 'Lock the address'],
+  ['If the answer is no', 'Hide the next field'],
+  ['If a check fails', 'Skip the API call'],
+];
+---
+
+<svg viewBox="0 0 560 220" class="block h-auto w-full" aria-hidden="true">
+  {
+    name === 'config' && (
+      <>
+        <text x="0" y="24" font-size="22" font-weight="650" fill="currentColor">One data file per partner</text>
+        {range(12).map((i) => (
+          <rect x={i * 47.3} y="44" width="39.7" height="52" fill="var(--hi)" />
+        ))}
+        <rect y="102" width="560" height="118" fill="currentColor" />
+        <text x="20" y="198" font-size="26" font-weight="720" fill="#14203a">One code path</text>
+      </>
+    )
+  }
+  {
+    name === 'rules' &&
+      RULES.map(([condition, result], i) => (
+        <g transform={`translate(0 ${i * 77})`} font-size="22" font-weight="650">
+          <rect x="1.5" y="1.5" width="237" height="63" fill="none" stroke="currentColor" stroke-width="3" />
+          <text x="20" y="41" fill="currentColor">{condition}</text>
+          <path d="M250 33 H298 M286 23 L298 33 L286 43" fill="none" stroke="currentColor" stroke-width="3" />
+          <rect x="310" width="250" height="66" fill="var(--hi)" />
+          <text x="330" y="41" fill="#14203a">{result}</text>
+        </g>
+      ))
+  }
+  {
+    name === 'failure' && (
+      <>
+        {range(3).map((i) => (
+          <rect x={i * 114} y="0" width="108" height="96" fill="currentColor" />
+        ))}
+        <rect x="342" y="0" width="108" height="96" fill="var(--hi)" />
+        <rect x="457.5" y="1.5" width="101" height="93" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="7 6" />
+        <path d="M396 96 V132" stroke="var(--hi)" stroke-width="3" />
+        <rect x="0" y="132" width="560" height="88" fill="var(--hi)" />
+        <g fill="#14203a" font-size="24">
+          <text x="20" y="168" font-weight="720">Stopped at step 4 of 5</text>
+          <text x="20" y="199">Nothing was saved. Safe to run again.</text>
+        </g>
+      </>
+    )
+  }
+  {
+    name === 'boundary' && (
+      <>
+        <rect width="200" height="220" fill="var(--hi)" />
+        <rect x="361.5" y="1.5" width="197" height="217" fill="none" stroke="currentColor" stroke-width="3" />
+        <g font-size="26" font-weight="720">
+          <text x="20" y="198" fill="#14203a">Library</text>
+          <text x="382" y="198" fill="currentColor">Your app</text>
+        </g>
+        <g fill="currentColor" font-size="19" text-anchor="middle">
+          <text x="280" y="54">props in</text>
+          <text x="280" y="126">callbacks out</text>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M350 72 H212 M224 62 L212 72 L224 82" />
+          <path d="M210 148 H348 M336 138 L348 148 L336 158" />
+        </g>
+      </>
+    )
+  }
+</svg>

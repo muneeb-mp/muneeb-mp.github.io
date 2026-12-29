@@ -6,7 +6,8 @@ import ProjectBlock from '../../components/ProjectBlock.astro';
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 import { PROJECTS } from '../../data/projects.ts';
 import { CONTACT, SITE } from '../../data/site.ts';
-import type { EvidenceKind } from '../../data/types.ts';
+import { wall } from '../../data/wall.ts';
+import type { EvidenceKind, Tone } from '../../data/types.ts';
 
 export const getStaticPaths = (() =>
   PROJECTS.map((project) => ({
@@ -19,19 +20,34 @@ const { project } = Astro.props;
 /* The 2,880 ticks need the full width; every other drawing sits beside the text. */
 const wideDrawing = project.slug === 'batch-processing-rearchitecture';
 
+/* Colours for the courses under the header, so no two touching blocks match. */
+const COURSES: Record<Tone, { label: Tone; fact: Tone; problem: Tone; point: Tone }> = {
+  load: { label: 'ink', fact: 'sky', problem: 'ink', point: 'rest' },
+  rest: { label: 'ink', fact: 'sky', problem: 'ink', point: 'load' },
+  sky: { label: 'ink', fact: 'rest', problem: 'ink', point: 'load' },
+  ink: { label: 'load', fact: 'sky', problem: 'load', point: 'rest' },
+};
+const tones = COURSES[project.tone];
+
+const FACTS = [
+  { label: 'Period', items: [project.period] },
+  { label: 'Focus', items: project.disciplines },
+  { label: 'Stack', items: project.fullStack },
+];
+
+/* The first note runs full width, and the last one too if it would sit alone. */
+const isFull = (i: number) =>
+  i === 0 || (i === project.notes.length - 1 && project.notes.length % 2 === 0);
+
 const EVIDENCE_LABEL: Record<EvidenceKind, string> = {
   source: 'From source',
   history: 'From commit history',
   attested: 'My own count',
 };
 
-/* One foundation and one project of another colour, so the two blocks never
-   merge into one. The `ink` project is left out: its drawing needs full width. */
-const others = PROJECTS.filter((p) => p.slug !== project.slug);
-const siblings = [
-  others.find((p) => p.tone === 'load')!,
-  others.find((p) => p.tone === 'rest' || p.tone === 'sky')!,
-];
+/* The next two along the wall, so every project gets suggested somewhere. */
+const position = wall.findIndex((w) => w.project.slug === project.slug);
+const siblings = [1, 2].map((step) => wall[(position + step) % wall.length]!.project);
 
 const pagePath = `/work/${project.slug}/`;
 const pageUrl = new URL(pagePath, SITE.url).href;
@@ -69,147 +85,243 @@ const workSchema = {
   tone={project.tone}
   schemas={[breadcrumbSchema, workSchema]}
 >
-  <article>
+  <article class="grid grid-cols-1 gap-1">
     <header class:list={['plays', `tone-${project.tone}`]}>
-      <div class="shell pt-6 pb-12 sm:pb-20">
-        <a href="/#work" class="link-underline inline-block py-2">All work</a>
-        <h1 class="mt-6 max-w-[16ch] text-[length:var(--text-display)] leading-[0.98]">
-          {project.title}
-        </h1>
-        <div
-          class:list={[
-            'mt-10 grid gap-x-16 gap-y-12 sm:mt-16',
-            !wideDrawing && 'lg:grid-cols-2 lg:items-end',
-          ]}
-        >
-          <p class="max-w-[42ch] text-xl leading-snug sm:text-2xl">{project.summary}</p>
-          <div class:list={['w-full', !wideDrawing && 'max-w-[42rem] lg:justify-self-end']}>
-            <Exhibit slug={project.slug} wide={wideDrawing} />
-          </div>
+      <div
+        class:list={[
+          'shell grid gap-x-16 gap-y-12 pt-6 pb-12 sm:pb-16',
+          !wideDrawing && 'lg:grid-cols-[7fr_5fr] lg:items-end',
+        ]}
+      >
+        <div>
+          <a href="/#work" class="link-underline inline-block py-2 font-semibold">All work</a>
+          <h1 class="mt-6 max-w-[16ch] text-[length:var(--text-title)] leading-[0.98] sm:mt-12">
+            {project.title}
+          </h1>
+          <p class="mt-6 max-w-[42ch] text-xl leading-snug sm:text-2xl">{project.summary}</p>
         </div>
+        <Exhibit slug={project.slug} wide={wideDrawing} />
       </div>
     </header>
 
-    <div class="shell grid gap-x-16 gap-y-10 pt-12 sm:pt-16 lg:grid-cols-[7fr_5fr]">
-      {/* The same three takeaways the homepage shows, so someone who arrives
-          from there is not made to read four paragraphs to re-find them. */}
-      <ul class="list-[square] space-y-3 pl-5 text-lg leading-normal font-medium marker:text-accent">
-        {project.highlights.map((point) => <li>{point}</li>)}
-      </ul>
+    <dl class="bricks bricks-small">
+      {
+        FACTS.map((fact) => (
+          <div class="contents">
+            <dt class={`tone-${tones.label}`}>{fact.label}</dt>
+            {fact.items.map((item) => (
+              <dd class={`tone-${tones.fact}`}>{item}</dd>
+            ))}
+          </div>
+        ))
+      }
+    </dl>
 
-      <dl class="grid grid-cols-[5rem_1fr] content-start gap-x-4 gap-y-3">
-        <dt class="font-semibold">Period</dt>
-        <dd class="text-ink-soft">{project.period}</dd>
-        <dt class="font-semibold">Focus</dt>
-        <dd class="text-ink-soft">{project.disciplines.join(', ')}</dd>
-        <dt class="font-semibold">Stack</dt>
-        <dd class="text-ink-soft">{project.fullStack.join(', ')}</dd>
-      </dl>
+    <div class="grid gap-1 lg:grid-cols-[7fr_5fr]">
+      <section class:list={['block-pad', `tone-${tones.problem}`]}>
+        <h2>The problem</h2>
+        <p class="mt-6 max-w-[56ch] text-xl leading-normal sm:text-[1.375rem]">{project.problem}</p>
+      </section>
+      {/* The takeaways, for someone who reads nothing else on the page. */}
+      <ul class="grid gap-1">
+        {
+          project.highlights.map((point) => (
+            <li class:list={['point flex items-end', `tone-${tones.point}`]}>{point}</li>
+          ))
+        }
+      </ul>
     </div>
 
-    <div class="shell space-y-16 py-16 sm:space-y-20 sm:py-20">
-      <section class="split">
-        <h2>The problem</h2>
-        <p class="max-w-[60ch] text-xl leading-normal font-medium sm:text-2xl">{project.problem}</p>
-      </section>
+    <section class="shell py-14 sm:py-20">
+      <div class="split">
+        <h2>How it is put together</h2>
+        <p class="prose-body text-lg">{project.architecture}</p>
+      </div>
+      {project.diagram && <ArchitectureDiagram diagram={project.diagram} />}
+    </section>
 
-      <section>
-        <div class="split">
-          <h2>How it is put together</h2>
-          <p class="prose-body">{project.architecture}</p>
-        </div>
-        {project.diagram && <ArchitectureDiagram diagram={project.diagram} />}
-      </section>
-
-      <section class="split">
+    <section class={`tone-${project.tone}`}>
+      <div class="shell split py-12 sm:py-16">
         <h2>What I contributed</h2>
-        <div class="space-y-4">
-          <p class="prose-body">{project.contribution}</p>
-          {project.outcome && <p class="prose-body">{project.outcome}</p>}
+        <div class="max-w-[68ch] space-y-4 text-lg leading-relaxed">
+          <p>{project.contribution}</p>
+          {project.outcome && <p>{project.outcome}</p>}
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="split">
-        <h2>Engineering notes</h2>
-        <div class="space-y-10">
-          {
-            project.notes.map((note) => (
-              <div>
-                <h3 class="text-[length:var(--text-h3)] leading-snug">{note.title}</h3>
-                <p class="prose-body mt-3">{note.body}</p>
-
+    <section class="pt-14 sm:pt-20">
+      <h2 class="shell pb-8">Engineering notes</h2>
+      <div class="grid grid-cols-1 gap-1 lg:grid-cols-2" data-notes>
+        {
+          project.notes.map((note, i) => (
+            <details open class:list={['note', isFull(i) && 'note-full']}>
+              <summary>
+                <h3>{note.title}</h3>
+              </summary>
+              <div class:list={['note-body', note.snippet && 'has-snippet']}>
+                <p class="prose-body">{note.body}</p>
                 {note.snippet && (
-                  <figure class="mt-6">
-                    <pre class="overflow-x-auto bg-surface p-5 font-mono text-[0.8125rem] leading-relaxed" tabindex="0"><code>{note.snippet.code}</code></pre>
+                  <figure>
+                    <pre class="overflow-x-auto bg-paper p-5 font-mono text-[0.8125rem] leading-relaxed" tabindex="0"><code>{note.snippet.code}</code></pre>
                     {note.snippet.caption && (
                       <figcaption class="mt-2 text-sm text-muted">{note.snippet.caption}</figcaption>
                     )}
                   </figure>
                 )}
               </div>
-            ))
-          }
-        </div>
-      </section>
+            </details>
+          ))
+        }
+      </div>
+      {/* Runs in place, before the notes are painted, so nothing jumps. Small
+          screens get titles to scan; the first stays open as an example. */}
+      <script is:inline>
+        if (window.matchMedia('(max-width: 1023px)').matches) {
+          document.querySelectorAll('[data-notes] details + details').forEach(function (note) {
+            note.open = false;
+          });
+        }
+      </script>
+    </section>
 
+    <div class:list={['grid gap-1', project.caveat && 'lg:grid-cols-[5fr_7fr]']}>
       {
         project.caveat && (
-          <section class="split bg-rest p-6 text-on-rest sm:p-8">
+          <section class:list={['block-pad', `tone-${tones.point}`]}>
             <h2>What this does not do</h2>
-            <p class="max-w-[68ch] leading-relaxed">{project.caveat}</p>
+            <p class="mt-5 max-w-[60ch] leading-relaxed">{project.caveat}</p>
           </section>
         )
       }
-
-      <section class="split">
+      <section class="block-pad bg-surface">
         <h2>Where these claims come from</h2>
-        <div>
-          <p class="prose-body">
-            This is private work, so the repository is not something you can read. Here is how
-            each claim above was established.
-          </p>
-          <ul class="mt-6 space-y-4">
-            {
-              project.evidence.map((item) => (
-                <li class="flex flex-col gap-1 sm:flex-row sm:gap-6">
-                  <span class="shrink-0 font-semibold sm:w-44">{EVIDENCE_LABEL[item.kind]}</span>
-                  <span class="prose-body">{item.note}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
+        <p class="prose-body mt-5">
+          This is private work, so the repository is not something you can read. Here is how each
+          claim above was established.
+        </p>
+        <ul class="mt-6 space-y-4">
+          {
+            project.evidence.map((item) => (
+              <li class="flex flex-col gap-1 sm:flex-row sm:gap-6">
+                <span class="shrink-0 font-semibold sm:w-44">{EVIDENCE_LABEL[item.kind]}</span>
+                <span class="prose-body">{item.note}</span>
+              </li>
+            ))
+          }
+        </ul>
       </section>
     </div>
 
-    <nav aria-label="More work">
+    <nav aria-label="More work" class="pt-14 sm:pt-20">
+      <h2 class="shell pb-8">More work</h2>
       <div class="grid gap-1 lg:grid-cols-[7fr_5fr]">
         {siblings.map((sibling) => <ProjectBlock project={sibling} />)}
       </div>
       <div class="shell flex flex-wrap gap-3 py-10">
-        <a href="/#work" class="button">All work</a>
         <a href={`mailto:${CONTACT.email}`} class="button button-solid">Email me</a>
+        <a href="/#work" class="button">All work</a>
       </div>
     </nav>
   </article>
 </BaseLayout>
 
 <style>
-  .split {
-    display: grid;
-    /* minmax(0, …) lets a wide code block scroll instead of stretching the page. */
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem 3rem;
-  }
-
-  .split h2 {
+  h2 {
     font-size: var(--text-h2);
     line-height: 1.12;
   }
 
+  .block-pad,
+  .point,
+  .note {
+    padding: clamp(1.25rem, 2.8vw, 2.5rem);
+  }
+
+  .point {
+    font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+    font-stretch: 108%;
+    font-weight: 680;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .note {
+    background: var(--color-surface);
+  }
+
+  .note summary {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .note h3 {
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    font-stretch: 110%;
+    font-weight: 700;
+    line-height: 1.12;
+  }
+
+  .note summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .note summary::after {
+    content: '+' / '';
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .note[open] summary::after {
+    content: '−' / '';
+  }
+
+  .note summary:hover h3 {
+    text-decoration: underline;
+    text-decoration-color: var(--hi);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.2em;
+  }
+
+  .note-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 3rem;
+    margin-top: 1rem;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 3rem;
+  }
+
   @media (min-width: 1024px) {
     .split {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .note-full {
+      grid-column: 1 / -1;
+    }
+
+    .note-full .has-snippet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .note-full .note-body:not(.has-snippet) {
+      display: block;
+      columns: 2;
+      column-gap: 3rem;
+    }
+
+    .note-full .note-body:not(.has-snippet) p {
+      max-width: none;
     }
   }
 </style>

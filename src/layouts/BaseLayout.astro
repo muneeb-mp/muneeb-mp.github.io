@@ -125,6 +125,11 @@ const personSchema = {
         // Marks that scripting is available, before first paint, so controls
         // that need it can stay hidden without it.
         document.documentElement.classList.add('js');
+        // Smooth scrolling starts at the first click. The browser can jump to a
+        // #section after `load`, so `load` is too early.
+        document.addEventListener('click', function () {
+          document.documentElement.classList.add('smooth');
+        }, { capture: true, once: true });
         try {
           var stored = localStorage.getItem('theme');
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;

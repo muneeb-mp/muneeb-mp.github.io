@@ -81,14 +81,20 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    /* The height of the sticky header, so sections meet its lower edge. */
+    scroll-padding-top: 4rem;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* Smooth only within a page. Set on the first click, so arriving from
+     another page at `/#work` jumps straight there. */
+  html.smooth {
+    scroll-behavior: smooth;
   }
 
   /* Respect the OS setting for everyone who has not made an explicit choice. */
   @media (prefers-reduced-motion: reduce) {
-    html {
+    html.smooth {
       scroll-behavior: auto;
     }
     *,
@@ -169,31 +175,51 @@
     }
   }
 
-  /* Block colours. `--hi` is the highlight that works on each one. */
+  /* Block colours. `--hi` is the highlight that works on each one, `--on-hi`
+     the text on it. Buttons and links read these, so they suit any block. */
+  :root {
+    --bg: var(--color-paper);
+    --fg: var(--color-ink);
+    --hi: var(--color-accent);
+    --on-hi: var(--color-paper);
+  }
+
   .tone-load {
+    --bg: var(--color-load);
+    --fg: var(--color-on-load);
     --hi: var(--color-rest);
-    background: var(--color-load);
-    color: var(--color-on-load);
+    --on-hi: var(--color-on-rest);
   }
 
   .tone-rest {
+    --bg: var(--color-rest);
+    --fg: var(--color-on-rest);
     --hi: #7a1e2c;
+    --on-hi: #ffffff;
     --hi-on-ink: var(--color-rest);
-    background: var(--color-rest);
-    color: var(--color-on-rest);
   }
 
   .tone-sky {
+    --bg: var(--color-sky);
+    --fg: var(--color-ink);
     --hi: var(--color-accent);
+    --on-hi: var(--color-paper);
     --hi-text: var(--color-paper);
-    background: var(--color-sky);
-    color: var(--color-ink);
   }
 
   .tone-ink {
+    --bg: #14203a;
+    --fg: #ffffff;
     --hi: var(--color-rest);
-    background: #14203a;
-    color: #ffffff;
+    --on-hi: var(--color-on-rest);
+  }
+
+  .tone-load,
+  .tone-rest,
+  .tone-sky,
+  .tone-ink {
+    background: var(--bg);
+    color: var(--fg);
   }
 
   .tone-load :focus-visible,
@@ -208,41 +234,72 @@
     max-width: 68ch;
   }
 
+  /* Items grow to fill each course, so the wall has no ragged edge. */
+  .bricks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .bricks dt,
+  .bricks dd {
+    flex: 1 1 auto;
+    padding: clamp(0.875rem, 2.4vw, 1.75rem) 1rem 0.75rem;
+    font-size: clamp(1.0625rem, 1.6vw, 1.5rem);
+    font-weight: 650;
+    line-height: 1.1;
+  }
+
+  .bricks dt {
+    font-stretch: 114%;
+    font-weight: 720;
+  }
+
+  .bricks-small dt,
+  .bricks-small dd {
+    padding: 1rem 1rem 0.75rem;
+    font-size: 1.0625rem;
+  }
+
+  /* One button, in two weights: outlined, or filled for the main action. */
   .button {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
-    padding: 0.625rem 1.25rem;
-    border: 1.5px solid var(--color-ink);
-    font-size: 0.9375rem;
-    font-weight: 600;
+    min-height: 3rem;
+    padding: 0.625rem 1.5rem;
+    border: 2px solid var(--fg);
+    color: var(--fg);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
     transition:
       background-color 160ms,
+      border-color 160ms,
       color 160ms;
   }
 
-  .button-solid,
+  .button-solid {
+    border-color: var(--hi);
+    background: var(--hi);
+    color: var(--on-hi);
+  }
+
   .button:hover {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
   }
 
-  .button-solid:hover {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
+  /* Links carry the same highlight bar as "See how it works". */
   .link-underline {
     text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.22em;
-    /* Derived from the link's own colour so it stays above 3:1 in both themes;
-       a fixed grey underline was invisible against body copy. */
-    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
-    transition: text-decoration-color 180ms var(--ease-out-soft);
+    text-decoration-color: var(--hi);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
   }
 
   .link-underline:hover {
-    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 4px;
   }
 }

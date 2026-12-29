@@ -127,13 +127,13 @@ const describedEdges = diagram.edges.flatMap((edge) => {
 });
 ---
 
-<figure class="mt-10">
+<figure class="mt-12">
   {/*
     tabindex makes the scroll region reachable by keyboard — a pointer-only
     scroller hides content from anyone not using a mouse (WCAG 2.1.1).
   */}
   <div
-    class="overflow-x-auto bg-surface p-4 sm:p-6"
+    class="overflow-x-auto bg-surface p-4 sm:p-10"
     tabindex="0"
     role="group"
     aria-label={diagram.caption}
@@ -159,7 +159,7 @@ const describedEdges = diagram.edges.flatMap((edge) => {
           markerHeight="5"
           orient="auto-start-reverse"
         >
-          <path d="M 0 1 L 7 4 L 0 7 z" fill="currentColor" opacity="0.6"></path>
+          <path d="M 0 1 L 7 4 L 0 7 z" fill="currentColor"></path>
         </marker>
       </defs>
 
@@ -171,8 +171,7 @@ const describedEdges = diagram.edges.flatMap((edge) => {
                 d={edge.d}
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.2"
-                opacity="0.55"
+                stroke-width="2"
                 marker-end="url(#arrowhead)"
               />
               {edge.label && (
@@ -203,7 +202,8 @@ const describedEdges = diagram.edges.flatMap((edge) => {
                 fill={isEmphasised(node.kind) ? 'var(--color-rest)' : 'var(--color-paper)'}
                 stroke={isEmphasised(node.kind)
                   ? 'var(--color-rest)'
-                  : 'var(--color-line-interactive)'}
+                  : 'var(--color-ink)'}
+                stroke-width="2"
               />
               <text
                 x={node.x + BOX_W / 2}

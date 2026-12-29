@@ -70,15 +70,21 @@ const TICKS = [
         <text x="0" y="22">Hand-built forms</text>
         <text x="232" y="22">Form framework</text>
       </g>
-      {range(6).map((i) => (
-        <rect
-          class={i > 3 ? 'ex-migrate' : undefined}
-          x={250 + (i % 2) * 80}
-          y={58 + Math.floor(i / 2) * 62}
-          width="72"
-          height="50"
-          fill="var(--hi-on-ink)"
-        />
+      {range(4).map((i) => (
+        <rect x={250 + (i % 2) * 80} y={58 + Math.floor(i / 2) * 62} width="72" height="50" fill="var(--hi-on-ink)" />
+      ))}
+      {/* The last two forms move across. Each is drawn twice and clipped at the
+          panel's edge, so it changes colour there and never blends in. */}
+      <clipPath id="before-panel"><rect width="232" height="250" /></clipPath>
+      <clipPath id="in-panel"><rect x="232" width="188" height="250" /></clipPath>
+      {[
+        { clip: 'url(#before-panel)', fill: 'currentColor' },
+        { clip: 'url(#in-panel)', fill: 'var(--hi-on-ink)' },
+      ].map(({ clip, fill }) => (
+        <g clip-path={clip} fill={fill}>
+          <rect class="ex-migrate" x="250" y="182" width="72" height="50" />
+          <rect class="ex-migrate" x="330" y="182" width="72" height="50" />
+        </g>
       ))}
     </svg>
   )
@@ -106,7 +112,7 @@ const TICKS = [
 
 {
   slug === 'batch-processing-rearchitecture' && (
-    <figure>
+    <figure class={wide ? undefined : 'max-w-[28rem]'}>
       {TICKS.map(({ cols, rows, show }) => (
         <svg class:list={['exhibit', show]} viewBox={`0 0 ${cols * 6 - 3} ${rows * 14 - 4}`} aria-hidden="true">
           <defs>
@@ -142,20 +148,27 @@ const TICKS = [
 
 {
   slug === 'reconciliation-system' && (
-    <svg class="exhibit" viewBox="0 0 330 250" aria-hidden="true">
+    <svg class="exhibit" viewBox="0 0 420 290" aria-hidden="true">
+      <g fill="currentColor" font-size="22" font-weight="650">
+        <text x="0" y="20">A row per partner</text>
+        <text x="324" y="20" text-anchor="end">Today</text>
+      </g>
       {range(5).map((row) =>
-        range(7).map((day) => {
-          const broken = row === 2 && day >= 4;
-          const caught = broken && day === 4;
-          return caught ? (
-            <rect class="ex-caught" x={day * 47} y={row * 51} width="42" height="45" fill="var(--hi)" />
-          ) : broken ? (
-            <rect x={day * 47 + 1.5} y={row * 51 + 1.5} width="39" height="42" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5" />
+        range(7).map((day) =>
+          row === 2 && day === 6 ? (
+            <>
+              <rect x={day * 47 + 1.5} y={row * 51 + 37.5} width="39" height="42" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5" />
+              <rect class="ex-caught" x={day * 47} y={row * 51 + 36} width="42" height="45" fill="var(--hi)" />
+            </>
           ) : (
-            <rect x={day * 47} y={row * 51} width="42" height="45" fill="currentColor" />
-          );
-        }),
+            <rect x={day * 47} y={row * 51 + 36} width="42" height="45" fill="currentColor" />
+          ),
+        ),
       )}
+      <g font-size="22" font-weight="720">
+        <text class="ex-silent" x="338" y="168" fill="currentColor">Silent</text>
+        <text class="ex-caught" x="338" y="168" fill="var(--hi)">Caught</text>
+      </g>
     </svg>
   )
 }
@@ -220,12 +233,10 @@ const TICKS = [
   }
 
   .ex-migrate {
-    transform: translate(-230px, -124px);
-    fill: currentColor;
+    transform: translateX(-230px);
   }
   .plays:is(:hover, :focus-within, .is-playing) .ex-migrate {
     transform: none;
-    fill: var(--hi-on-ink);
   }
 
   .plays:is(:hover, :focus-within, .is-playing) .ex-tab {
@@ -259,11 +270,12 @@ const TICKS = [
     }
   }
 
-  .ex-caught {
-    transform-origin: center;
+  .ex-caught,
+  .plays:is(:hover, :focus-within, .is-playing) .ex-silent {
+    opacity: 0;
   }
   .plays:is(:hover, :focus-within, .is-playing) .ex-caught {
-    transform: scale(1.35);
+    opacity: 1;
   }
 
   .ex-fill {

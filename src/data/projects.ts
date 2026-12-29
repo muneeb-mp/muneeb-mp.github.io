@@ -243,13 +243,10 @@ export const PROJECTS: readonly Project[] = [
     tier: 'flagship',
     disciplines: ['Serverless', 'Backend', 'Cloud & infrastructure'],
     period: 'Dec 2024 — present',
-    stack: ['AWS Lambda', 'Node.js', 'SQS', 'API Gateway', 'MySQL', 'OpenTelemetry'],
+    stack: ['AWS Lambda', 'Node.js', 'SQS', 'MySQL', 'OpenTelemetry'],
     fullStack: [
       'AWS Lambda (Node 22, ESM)',
-      'API Gateway',
       'SQS',
-      'DynamoDB',
-      'RDS Proxy',
       'MySQL',
       'Sequelize',
       'Secrets Manager',
@@ -261,15 +258,30 @@ export const PROJECTS: readonly Project[] = [
       'More than a dozen partner channels each send lead data in a different shape, with different field sets, different encryption schemes and different expectations about the response. The naive solution — a service per partner — multiplies every future change by the number of partners. The platform also has to push status back to those partners, respecting rate limits that each of them defines differently.',
 
     architecture:
-      'Partners post encrypted payloads to an API gateway. An ingestion function decrypts, validates and stages them, then fans out over queues to an internal assignment function and onward to external CRM integration functions, while a separate function pushes status changes back to the originating partner. The nine deployable functions share three codebases rather than nine, each function carrying its own entry point and build specification.',
+      'Partners post encrypted payloads to an ingestion function, which decrypts, validates and stages them, then fans out over queues to an internal assignment function and onward to external CRM integration functions, while a separate function pushes status changes back to the originating partner. The nine deployable functions share three codebases rather than nine, each function carrying its own entry point and build specification.',
 
     contribution:
-      'I am the top contributor across all three repositories. My work concentrates on the platform concerns rather than individual partner features: the observability migration, a global request-context mechanism, per-record queue isolation after a production incident, deferred-queue and dead-letter handling, the database connection strategy, the Node runtime upgrade, and a recurring pattern of turning hard-coded partner behaviour into configuration.',
+      'I am the top contributor across all three repositories. My work concentrates on the platform concerns rather than individual partner features: the observability migration, a global request-context mechanism, per-record queue isolation after a production incident, deferred-queue and dead-letter handling, caching in the decryption layer, a rules engine for partner-specific conditions, the Node runtime upgrade, and a recurring pattern of turning hard-coded partner behaviour into configuration.',
 
     notes: [
       {
         title: 'Partner behaviour is data, not code',
         body: 'Field masters, hierarchy trees, value mappings, response shapes, detection rules and even which encryption scheme to use live as configuration files organised by partner and channel, loaded by dynamic import keyed on the incoming request’s headers. Adding a partner is adding a directory. This is the single decision that keeps every channel on one codebase, and a lot of my work has been migrating things that were once branching logic into that structure.',
+      },
+      {
+        title: 'One shape for every rule',
+        body: 'Conditions such as “lock the address once KYC is done” are written as data and read by a small engine. My first version gave each kind of rule its own settings (mandatory, editable, disallowed and so on), so a new kind of rule meant changing the engine. The second version has one shape for all of them: a condition, a result for true, a result for false, and an optional default. The result can be any value, including one taken from the request. If a rule cannot be evaluated, the default is used instead of failing the request. Some older rules still run on the first version.',
+        snippet: {
+          lang: 'js',
+          code: `{
+  rule: { field: 'kyc_done', op: 'in', value: ['yes'] },
+  output: {
+    true: { isEditable: 0 },
+    false: { isEditable: 1 },
+  },
+}`,
+          caption: 'A rule in the second version, with names simplified: lock the address once KYC is done.',
+        },
       },
       {
         title: 'One poisoned record used to fail the whole batch',
@@ -281,10 +293,10 @@ export const PROJECTS: readonly Project[] = [
       },
       {
         title: 'Keeping the database off the critical path',
-        body: 'Serverless and connection pools are a bad fit: each concurrent invocation wants its own connection and the database has a fixed budget. Connections are created at module scope so warm invocations reuse them, the endpoint moved to a managed connection proxy, and logging writes were moved off the synchronous path entirely — they go to a queue consumed by a dedicated writer. The partner-facing request does not wait for the platform to finish writing down what it did.',
+        body: 'Writing logs to the database during a request makes the partner wait for them. Those writes were moved off the synchronous path entirely: they go to a queue consumed by a dedicated writer. The partner-facing request does not wait for the platform to finish writing down what it did.',
       },
       {
-        title: 'Decryption on a hot path',
+        title: 'Caching the expensive part of decryption',
         body: 'Partners use different encryption schemes, and some of that work is expensive enough to block the event loop. The decryption layer caches key material, caches which implementation strategy applies per partner, bounds its result cache with a fixed eviction policy, and can move the slowest asymmetric work onto worker threads. Keys come from a secrets service with tiered cache lifetimes rather than from configuration.',
       },
     ],
@@ -293,18 +305,16 @@ export const PROJECTS: readonly Project[] = [
       caption: 'Ingestion, fan-out and reverse feed. Per-partner behaviour is loaded as configuration.',
       nodes: [
         { id: 'partner', label: 'Partner channels', sublabel: '~15, encrypted', column: 0, kind: 'external' },
-        { id: 'gw', label: 'API Gateway', column: 1, kind: 'entry' },
-        { id: 'create', label: 'Ingestion', sublabel: 'decrypt · validate · stage', column: 2, kind: 'compute' },
-        { id: 'db', label: 'Relational store', sublabel: 'via connection proxy', column: 2, kind: 'store' },
-        { id: 'queue', label: 'Queues', sublabel: 'fan-out · DLQ · deferred', column: 3, kind: 'queue' },
-        { id: 'assign', label: 'Assignment', sublabel: 'internal routing', column: 4, kind: 'compute' },
-        { id: 'lms', label: 'CRM integrations', sublabel: 'external systems', column: 4, kind: 'compute' },
-        { id: 'reverse', label: 'Reverse feed', sublabel: 'rate-limited', column: 4, kind: 'compute' },
-        { id: 'back', label: 'Status to partner', column: 5, kind: 'output' },
+        { id: 'create', label: 'Ingestion', sublabel: 'decrypt · validate · stage', column: 1, kind: 'entry' },
+        { id: 'db', label: 'Relational store', column: 1, kind: 'store' },
+        { id: 'queue', label: 'Queues', sublabel: 'fan-out · DLQ · deferred', column: 2, kind: 'queue' },
+        { id: 'assign', label: 'Assignment', sublabel: 'internal routing', column: 3, kind: 'compute' },
+        { id: 'lms', label: 'CRM integrations', sublabel: 'external systems', column: 3, kind: 'compute' },
+        { id: 'reverse', label: 'Reverse feed', sublabel: 'rate-limited', column: 3, kind: 'compute' },
+        { id: 'back', label: 'Status to partner', column: 4, kind: 'output' },
       ],
       edges: [
-        { from: 'partner', to: 'gw' },
-        { from: 'gw', to: 'create' },
+        { from: 'partner', to: 'create' },
         { from: 'create', to: 'db' },
         { from: 'create', to: 'queue' },
         { from: 'queue', to: 'assign' },
@@ -316,6 +326,7 @@ export const PROJECTS: readonly Project[] = [
 
     evidence: [
       { kind: 'history', note: 'Top author in all three repositories, Dec 2024 to Sep 2026: about 45% of all commits, of which roughly half are merges from owning the release-integration branches across nine divergent lambda branches.' },
+      { kind: 'history', note: 'First commit of both versions of the rules engine, January and March 2026.' },
       { kind: 'source', note: 'Architecture, configuration loading, queue handling and instrumentation read directly from the deployed branches.' },
     ],
 
@@ -426,6 +437,25 @@ export const PROJECTS: readonly Project[] = [
       },
     ],
 
+    diagram: {
+      caption: 'Every replica starts the job, one wins the claim, and one report goes out.',
+      nodes: [
+        { id: 'replicas', label: 'Every replica', sublabel: 'same daily schedule', column: 0, kind: 'entry' },
+        { id: 'claim', label: 'Claim the run', sublabel: 'insert on a unique key', column: 1, kind: 'compute' },
+        { id: 'registry', label: 'Partner registry', sublabel: 'includes silent partners', column: 1, kind: 'store' },
+        { id: 'compare', label: 'Compare counts', sublabel: 'accepted, pushed, returned', column: 2, kind: 'compute' },
+        { id: 'log', label: 'Run log', sublabel: 'progress and receipt', column: 2, kind: 'store' },
+        { id: 'notify', label: 'One notification', sublabel: 'the daily report', column: 3, kind: 'output' },
+      ],
+      edges: [
+        { from: 'replicas', to: 'claim' },
+        { from: 'claim', to: 'compare', label: 'first one only' },
+        { from: 'registry', to: 'compare' },
+        { from: 'compare', to: 'log' },
+        { from: 'compare', to: 'notify' },
+      ],
+    },
+
     evidence: [
       { kind: 'history', note: 'Sole author — 100% of lines across the module by blame.' },
       { kind: 'source', note: 'Claim protocol, ordering of instrumentation writes and timezone handling read directly from the module.' },
@@ -504,8 +534,8 @@ export const PROJECTS: readonly Project[] = [
     tier: 'supporting',
     disciplines: ['Frontend architecture'],
     period: 'Dec 2024 — present',
-    stack: ['Next.js', 'TypeScript', 'Strapi', 'React', 'Static export'],
-    fullStack: ['Next.js 14 (App Router)', 'React 18', 'TypeScript', 'Strapi v4', 'MySQL', 'S3'],
+    stack: ['Next.js', 'TypeScript', 'React', 'Static export'],
+    fullStack: ['Next.js 14 (App Router)', 'React 18', 'TypeScript', 'MySQL', 'S3'],
 
     problem:
       'A public-facing content site in a competitive search category, where organic discovery is the point of the product and editors need to publish without a developer involved.',

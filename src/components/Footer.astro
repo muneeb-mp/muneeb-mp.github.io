@@ -4,7 +4,7 @@ import { CONTACT, SITE } from '../data/site.ts';
 const year = new Date().getFullYear();
 ---
 
-<footer class="bg-load pt-6 pb-10 text-on-load">
+<footer class="tone-load pt-6 pb-10">
   <div class="shell flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <p>&copy; {year} {SITE.name}, {CONTACT.location}</p>
 
@@ -16,7 +16,7 @@ const year = new Date().getFullYear();
               href={link.href}
               rel={link.href.startsWith('http') ? 'me noopener noreferrer' : undefined}
               target={link.href.startsWith('http') ? '_blank' : undefined}
-              class="link-underline inline-block py-2.5 hover:decoration-rest focus-visible:outline-on-load"
+              class="link-underline inline-block py-2.5"
             >
               {link.label}
             </a>

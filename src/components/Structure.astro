@@ -40,7 +40,7 @@ const towers = STRUCTURE.map((tower) => {
           <p aria-live="polite" data-caption data-standing={standing} data-removed={removed}>
             {standing}
           </p>
-          <button type="button" class="link-underline" data-take>
+          <button type="button" class="button" data-take>
             <span data-take-label>Take it away</span>
             <span class="sr-only">: {project.title}</span>
           </button>
@@ -138,24 +138,11 @@ const towers = STRUCTURE.map((tower) => {
 
   .ground button {
     display: none;
-    min-height: 2.75rem;
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--color-ink);
+    margin-top: 0.75rem;
   }
 
   :global(:root.js) .ground button {
-    display: inline-block;
-  }
-
-  /* Stacked layout is mostly phones: make the one thing to tap look tappable. */
-  @media (max-width: 1023px) {
-    .ground button {
-      margin-top: 0.75rem;
-      padding-inline: 1.25rem;
-      border: 1.5px solid var(--color-ink);
-      text-decoration: none;
-    }
+    display: inline-flex;
   }
 
   /* The foundation sinks out of sight; everything above drops by its height,

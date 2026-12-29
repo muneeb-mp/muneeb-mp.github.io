@@ -59,21 +59,29 @@ export const STRUCTURE: readonly StructureTower[] = [
   },
 ];
 
-export const APPROACH: readonly { title: string; body: string }[] = [
+export const APPROACH: readonly {
+  title: string;
+  body: string;
+  drawing: 'config' | 'rules' | 'failure' | 'boundary';
+}[] = [
   {
     title: 'Configuration over forks',
+    drawing: 'config',
     body: 'When a dozen partners need a dozen behaviours, the answer is a data file each and one code path.',
   },
   {
-    title: 'Do not rewrite what is working',
-    body: 'Extracting a renderer from its host, I left the rules engine alone — 94 changed lines in ~1,300.',
+    title: 'Write rules as data',
+    drawing: 'rules',
+    body: 'A rule like “lock the address once KYC is done” is data, not code. My form builder and lead platform each have an engine that reads these rules, so most new ones need no new logic.',
   },
   {
     title: 'Make failure legible',
+    drawing: 'failure',
     body: 'A job that dies should leave enough behind to tell an operator whether re-running it is safe.',
   },
   {
     title: 'Libraries should not know about your app',
+    drawing: 'boundary',
     body: 'A real abstraction compiles with nothing imported from the product it came out of. Props in, callbacks out.',
   },
 ];
@@ -88,7 +96,6 @@ export const SKILLS: readonly SkillGroup[] = [
     items: [
       'React 19',
       'Next.js (App Router)',
-      'Astro',
       'Redux Toolkit',
       'TanStack Query',
       'TanStack Table',
@@ -108,20 +115,16 @@ export const SKILLS: readonly SkillGroup[] = [
       'Sequelize',
       'TypeORM',
       'MySQL',
-      'Strapi',
     ],
   },
   {
     label: 'Cloud & infrastructure',
     items: [
       'AWS Lambda',
-      'API Gateway',
       'SQS',
       'SNS',
       'S3',
-      'DynamoDB',
       'ECS',
-      'RDS Proxy',
       'Secrets Manager',
       'AWS CodeBuild',
       'Docker',

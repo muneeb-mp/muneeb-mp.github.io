@@ -1,32 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectBlock from '../components/ProjectBlock.astro';
+import PrincipleDrawing from '../components/PrincipleDrawing.astro';
 import Structure from '../components/Structure.astro';
-import { PROJECTS } from '../data/projects.ts';
 import { APPROACH, HERO, LEADERSHIP, SKILLS, TIMELINE } from '../data/profile.ts';
 import { CONTACT } from '../data/site.ts';
-
-/* The wall, in reading order. Each course adds up to twelve columns, and the
-   joints do not line up from one course to the next. */
-const WALL = [
-  { slug: 'form-builder-framework', span: 'lg:col-span-7' },
-  { slug: 'enterprise-distribution-platform', span: 'lg:col-span-5' },
-  { slug: 'multi-app-frontend', span: 'lg:col-span-5' },
-  { slug: 'data-listing-framework', span: 'lg:col-span-7' },
-  { slug: 'batch-processing-rearchitecture', span: 'md:col-span-2 lg:col-span-12', wide: true },
-  { slug: 'serverless-lead-platform', span: 'md:col-span-2 lg:col-span-6' },
-  { slug: 'reconciliation-system', span: 'lg:col-span-3' },
-  { slug: 'insurance-web-platform', span: 'lg:col-span-3' },
-];
-
-const wall = WALL.map(({ slug, ...layout }) => {
-  const project = PROJECTS.find((p) => p.slug === slug);
-  if (!project) throw new Error(`WALL references unknown project "${slug}".`);
-  return { project, ...layout };
-});
-if (wall.length !== PROJECTS.length) {
-  throw new Error('Every project needs a place in WALL, or it is missing from the homepage.');
-}
+import { wall } from '../data/wall.ts';
 ---
 
 <BaseLayout title="Home" path="/">
@@ -99,19 +78,22 @@ if (wall.length !== PROJECTS.length) {
   </section>
 
   {/* ─────────────────────── Approach ─────────────────────── */}
-  <section id="approach" class="tone-ink">
-    <div class="shell py-16 sm:py-28">
-      <h2 class="text-[length:var(--text-h2)]">How I decide</h2>
-      <dl class="mt-12 space-y-14 sm:mt-16 sm:space-y-20">
-        {
-          APPROACH.map((item) => (
-            <div class="grid gap-x-12 gap-y-4 lg:grid-cols-[1fr_24rem] lg:items-end">
-              <dt class="principle">{item.title}</dt>
-              <dd class="max-w-[44ch] text-lg leading-snug lg:pb-2">{item.body}</dd>
+  <section id="approach">
+    <div class="approach">
+      <div class="tone-rest">
+        <h2 class="text-[length:var(--text-display)] leading-none">How I decide</h2>
+      </div>
+      {
+        APPROACH.map((item) => (
+          <div class="tone-ink">
+            <PrincipleDrawing name={item.drawing} />
+            <div>
+              <h3 class="principle">{item.title}</h3>
+              <p class="mt-3 max-w-[48ch] text-lg leading-snug">{item.body}</p>
             </div>
-          ))
-        }
-      </dl>
+          </div>
+        ))
+      }
     </div>
   </section>
 
@@ -142,14 +124,28 @@ if (wall.length !== PROJECTS.length) {
         reach me.
       </h2>
       <a href={`mailto:${CONTACT.email}`} class="email mt-8 sm:mt-12">{CONTACT.email}</a>
-      <button
-        type="button"
-        class="mt-8 min-h-12 cursor-pointer bg-rest px-6 text-lg font-bold text-on-rest"
-        data-copy-email
-        data-email={CONTACT.email}
-      >
-        Copy address
-      </button>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <button
+          type="button"
+          class="button button-solid"
+          data-copy-email
+          data-email={CONTACT.email}
+        >
+          Copy address
+        </button>
+        {
+          CONTACT.links.map((link) => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="me noopener noreferrer"
+              class="button"
+            >
+              {link.label}
+            </a>
+          ))
+        }
+      </div>
 
       {/* The button keeps a stable accessible name; the transient result is
           announced and shown here instead of by renaming the control.
@@ -196,34 +192,50 @@ if (wall.length !== PROJECTS.length) {
     }
   }
 
-  .principle {
-    font-size: var(--text-title);
-    font-stretch: 118%;
-    font-weight: 720;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-  }
-
-  /* Items grow to fill each course, so the wall has no ragged edge. */
-  .bricks {
-    display: flex;
-    flex-wrap: wrap;
+  /* A slim course for the heading, then two courses of principles. */
+  .approach {
+    display: grid;
     gap: 4px;
   }
 
-  .bricks dt,
-  .bricks dd {
-    flex: 1 1 auto;
-    padding: clamp(0.875rem, 2.4vw, 1.75rem) 1rem 0.75rem;
-    font-size: clamp(1.0625rem, 1.6vw, 1.5rem);
-    font-weight: 650;
-    line-height: 1.1;
+  .approach > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: clamp(1.25rem, 2.8vw, 2.5rem);
   }
 
-  .bricks dt {
-    font-stretch: 114%;
+  .approach :global(svg) {
+    max-width: 42rem;
+  }
+
+  .principle {
+    font-size: clamp(1.75rem, 3.3vw, 3.25rem);
+    font-stretch: 116%;
     font-weight: 720;
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+  }
+
+  @media (min-width: 1024px) {
+    .approach {
+      grid-template-columns: repeat(12, 1fr);
+    }
+
+    .approach > :nth-child(1) {
+      grid-column: span 12;
+    }
+
+    .approach > :nth-child(2),
+    .approach > :nth-child(5) {
+      grid-column: span 7;
+    }
+
+    .approach > :nth-child(3),
+    .approach > :nth-child(4) {
+      grid-column: span 5;
+    }
   }
 
   /* 26 characters, sized to run the width of the page. */
