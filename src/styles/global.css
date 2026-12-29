@@ -1,0 +1,248 @@
+@import 'tailwindcss';
+
+/*
+ * Declared by hand rather than importing the package's CSS, which pulls in
+ * every subset. This site's content needs one.
+ *
+ * Variable on weight and width: headings are set wide and heavy, body text at
+ * normal width, block labels narrow, all from a single file.
+ */
+@font-face {
+  font-family: 'Archivo Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
+    U+2026, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF;
+}
+
+/*
+ * Theme switching is driven by `data-theme` on <html>, set by an inline script
+ * before first paint so there is no flash. The `:where()` keeps specificity at
+ * zero so utility order still decides the winner.
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  /* Daylight: a structure against the sky, standing on white ground. */
+  --color-sky: #cfe3f1;
+  --color-paper: #ffffff;
+  --color-surface: #f1f5f9;
+  --color-ink: #14203a;
+  --color-ink-soft: #35415c;
+  --color-muted: #56627b;
+  --color-line: #d8e1ea;
+  --color-line-strong: #b4c2d1;
+  /* Borders that are the ONLY thing identifying an interactive control must
+     clear 3:1 against the page (WCAG 1.4.11). The two above are decorative
+     rules and sit well below that on purpose. */
+  --color-line-interactive: #66758c;
+  --color-accent: #7a1e2c;
+  --color-accent-ink: #7a1e2c;
+
+  /* The two block colours. Load is what I built; rest is what stands on it.
+     Text on them is fixed, so it does not flip with the theme. */
+  --color-load: #7a1e2c;
+  --color-on-load: #ffffff;
+  --color-rest: #f4b63f;
+  --color-on-rest: #14203a;
+
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --text-display: clamp(2.25rem, 6.2vw, 6rem);
+  --text-title: clamp(2.25rem, 5.4vw, 5rem);
+  --text-h2: clamp(1.625rem, 3vw, 2.375rem);
+  --text-h3: clamp(1.25rem, 1.8vw, 1.5rem);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The same scene at night. Every token that changes is redefined here. */
+[data-theme='dark'] {
+  --color-sky: #1a2c50;
+  --color-paper: #0c1529;
+  --color-surface: #14203a;
+  --color-ink: #eef3fa;
+  --color-ink-soft: #c5d0e1;
+  --color-muted: #98a7bf;
+  --color-line: #24324f;
+  --color-line-strong: #3a4b6d;
+  --color-line-interactive: #7487a8;
+  --color-accent: #f4b63f;
+  --color-accent-ink: #f7c768;
+  --color-load: #a02f41;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Respect the OS setting for everyone who has not made an explicit choice. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    /* The universal selector above does NOT match view-transition pseudos, so
+       the cross-document fade would still play without this. */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none !important;
+    }
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  h1,
+  h2 {
+    font-stretch: 118%;
+    font-weight: 720;
+    letter-spacing: -0.025em;
+  }
+
+  h3 {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-paper);
+  }
+
+  /* Astro's view transitions: keep them quiet. A portfolio that announces its
+     own page transitions is a portfolio about transitions. */
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 96rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* Block colours. `--hi` is the highlight that works on each one. */
+  .tone-load {
+    --hi: var(--color-rest);
+    background: var(--color-load);
+    color: var(--color-on-load);
+  }
+
+  .tone-rest {
+    --hi: #7a1e2c;
+    --hi-on-ink: var(--color-rest);
+    background: var(--color-rest);
+    color: var(--color-on-rest);
+  }
+
+  .tone-sky {
+    --hi: var(--color-accent);
+    --hi-text: var(--color-paper);
+    background: var(--color-sky);
+    color: var(--color-ink);
+  }
+
+  .tone-ink {
+    --hi: var(--color-rest);
+    background: #14203a;
+    color: #ffffff;
+  }
+
+  .tone-load :focus-visible,
+  .tone-ink :focus-visible,
+  .tone-rest :focus-visible {
+    outline-color: currentColor;
+  }
+
+  .prose-body {
+    color: var(--color-ink-soft);
+    line-height: 1.65;
+    max-width: 68ch;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border: 1.5px solid var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition:
+      background-color 160ms,
+      color 160ms;
+  }
+
+  .button-solid,
+  .button:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .button-solid:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .link-underline {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    /* Derived from the link's own colour so it stays above 3:1 in both themes;
+       a fixed grey underline was invisible against body copy. */
+    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+    transition: text-decoration-color 180ms var(--ease-out-soft);
+  }
+
+  .link-underline:hover {
+    text-decoration-color: var(--color-accent);
+  }
+}

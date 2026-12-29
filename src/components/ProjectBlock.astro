@@ -1,0 +1,66 @@
+---
+import type { Project } from '../data/types.ts';
+import Exhibit from './Exhibit.astro';
+
+interface Props {
+  project: Project;
+  /** Lays the drawing across the full width, above the text. */
+  wide?: boolean;
+  class?: string;
+}
+
+const { project, wide = false, class: className = '' } = Astro.props;
+---
+
+{/* The heading link stretches over the whole block, so the block is the target. */}
+<article class:list={['project-block plays', `tone-${project.tone}`, className]}>
+  <div class:list={['drawing', !wide && 'max-w-[42rem]']}>
+    <Exhibit slug={project.slug} wide={wide} />
+  </div>
+  <div class={wide ? 'lg:grid lg:grid-cols-2 lg:items-end lg:gap-12' : undefined}>
+    <h3><a href={`/work/${project.slug}/`}>{project.title}</a></h3>
+    <p class="mt-3 max-w-[52ch] text-lg leading-snug">{project.summary}</p>
+  </div>
+</article>
+
+<style>
+  .project-block {
+    position: relative;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: clamp(1.25rem, 2.8vw, 2.5rem);
+  }
+
+  h3 {
+    /* Sized to the block, not the screen: the longest word has to fit the narrowest. */
+    font-size: clamp(1.5rem, 9.5cqi, 2.625rem);
+    font-stretch: 114%;
+    font-weight: 720;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+  }
+
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.14em;
+  }
+
+  a:focus-visible {
+    outline: none;
+  }
+
+  a:focus-visible::after {
+    outline: 4px solid currentColor;
+    outline-offset: -10px;
+  }
+</style>

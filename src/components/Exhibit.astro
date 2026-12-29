@@ -1,0 +1,270 @@
+---
+/**
+ * One drawing per project, each showing the problem that project solved.
+ * Decorative: the summary beside it says the same thing in words. Colours come
+ * from the surrounding tone (`currentColor` and `--hi`). Hovering or focusing
+ * a `.plays` ancestor moves the drawing from "before" to "after".
+ */
+interface Props {
+  slug: string;
+  /** Only the batch drawing has a wide version. */
+  wide?: boolean;
+}
+
+const { slug, wide = false } = Astro.props;
+
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+/* 60-second timer × 2 replicas = 2,880 checks a day, one tick each. */
+const TICKS = [
+  { cols: 240, rows: 12, show: wide ? 'hidden md:block' : 'hidden' },
+  { cols: 72, rows: 40, show: wide ? 'md:hidden' : '' },
+];
+---
+
+{
+  slug === 'form-builder-framework' && (
+    <svg class="exhibit" viewBox="0 0 560 250" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="3">
+        <rect x="2" y="12" width="130" height="42" />
+        <rect x="2" y="70" width="130" height="42" stroke-dasharray="7 6" />
+        <rect x="2" y="128" width="130" height="42" />
+        <rect x="200" y="2" width="358" height="246" />
+        <rect x="387" y="82" width="149" height="42" stroke-dasharray="7 6" />
+      </g>
+      <g fill="currentColor">
+        <rect x="222" y="24" width="314" height="42" />
+        <rect x="222" y="82" width="149" height="42" />
+        <rect x="222" y="140" width="314" height="42" />
+        <rect x="222" y="200" width="96" height="28" />
+      </g>
+      <rect class="ex-drag" x="387" y="82" width="149" height="42" fill="var(--hi)" />
+    </svg>
+  )
+}
+
+{
+  slug === 'data-listing-framework' && (
+    <svg class="exhibit" viewBox="0 0 560 250" aria-hidden="true">
+      {range(5).map((row) => (
+        <g fill="currentColor">
+          <rect x="0" y={row * 51} width="96" height="45" />
+          <rect class="ex-shift" x="230" y={row * 51} width="96" height="45" />
+          <rect class="ex-shift" x="332" y={row * 51} width="70" height="45" />
+        </g>
+      ))}
+      <rect class="ex-column" x="102" y="0" width="122" height="249" fill="var(--hi)" />
+    </svg>
+  )
+}
+
+{
+  slug === 'enterprise-distribution-platform' && (
+    <svg class="exhibit" viewBox="0 0 420 250" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="3">
+        <rect x="2" y="42" width="186" height="206" />
+      </g>
+      <rect x="232" y="40" width="188" height="210" fill="currentColor" />
+      <g fill="currentColor" font-size="19" font-weight="650">
+        <text x="0" y="22">Hand-built forms</text>
+        <text x="232" y="22">Form framework</text>
+      </g>
+      {range(6).map((i) => (
+        <rect
+          class={i > 3 ? 'ex-migrate' : undefined}
+          x={250 + (i % 2) * 80}
+          y={58 + Math.floor(i / 2) * 62}
+          width="72"
+          height="50"
+          fill="var(--hi-on-ink)"
+        />
+      ))}
+    </svg>
+  )
+}
+
+{
+  slug === 'multi-app-frontend' && (
+    <svg class="exhibit" viewBox="0 0 420 250" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="3">
+        {range(4).map((i) => (
+          <rect x={2 + i * 105} y="2" width="99" height="48" />
+        ))}
+      </g>
+      <rect class="ex-tab" x="0" y="0" width="103" height="58" fill="var(--hi)" />
+      <rect x="0" y="56" width="420" height="194" fill="var(--hi)" />
+      <g fill="var(--hi-text)">
+        <rect x="18" y="74" width="66" height="158" />
+        <rect class="ex-page" x="98" y="74" width="190" height="74" />
+        <rect class="ex-page" x="98" y="158" width="190" height="74" />
+        <rect class="ex-page" x="300" y="74" width="102" height="158" />
+      </g>
+    </svg>
+  )
+}
+
+{
+  slug === 'batch-processing-rearchitecture' && (
+    <figure>
+      {TICKS.map(({ cols, rows, show }) => (
+        <svg class:list={['exhibit', show]} viewBox={`0 0 ${cols * 6 - 3} ${rows * 14 - 4}`} aria-hidden="true">
+          <defs>
+            <pattern id={`ticks-${cols}`} width="6" height="14" patternUnits="userSpaceOnUse">
+              <rect width="3" height="10" fill="currentColor" />
+            </pattern>
+          </defs>
+          <rect class="ex-ticks" width={cols * 6} height={rows * 14} fill={`url(#ticks-${cols})`} />
+        </svg>
+      ))}
+      <figcaption class="mt-4 text-lg leading-snug">
+        One tick for every time the old service checked for work in a day: 2,880.
+      </figcaption>
+    </figure>
+  )
+}
+
+{
+  slug === 'serverless-lead-platform' && (
+    <svg class="exhibit" viewBox="0 0 560 250" aria-hidden="true">
+      <g class="ex-flow" fill="none" stroke="currentColor" stroke-width="4">
+        {range(14).map((i) => (
+          <path d={`M0 ${6 + i * 18.3} C 130 ${6 + i * 18.3}, 120 ${90 + i * 5.4}, 240 ${90 + i * 5.4}`} />
+        ))}
+        <path d="M340 105 C 430 105, 430 30, 560 30" />
+        <path d="M340 125 H 560" />
+        <path d="M340 145 C 430 145, 430 220, 560 220" />
+      </g>
+      <rect x="232" y="66" width="112" height="118" fill="var(--hi)" />
+    </svg>
+  )
+}
+
+{
+  slug === 'reconciliation-system' && (
+    <svg class="exhibit" viewBox="0 0 330 250" aria-hidden="true">
+      {range(5).map((row) =>
+        range(7).map((day) => {
+          const broken = row === 2 && day >= 4;
+          const caught = broken && day === 4;
+          return caught ? (
+            <rect class="ex-caught" x={day * 47} y={row * 51} width="42" height="45" fill="var(--hi)" />
+          ) : broken ? (
+            <rect x={day * 47 + 1.5} y={row * 51 + 1.5} width="39" height="42" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 5" />
+          ) : (
+            <rect x={day * 47} y={row * 51} width="42" height="45" fill="currentColor" />
+          );
+        }),
+      )}
+    </svg>
+  )
+}
+
+{
+  slug === 'insurance-web-platform' && (
+    <svg class="exhibit" viewBox="0 0 330 250" aria-hidden="true">
+      <g fill="currentColor">
+        <rect x="0" y="0" width="120" height="12" />
+        <rect x="0" y="136" width="120" height="12" />
+        <rect x="0" y="194" width="330" height="16" />
+        <rect x="0" y="220" width="330" height="16" />
+      </g>
+      <rect x="0" y="22" width="270" height="26" fill="var(--hi)" />
+      <rect x="0" y="158" width="270" height="26" fill="var(--hi)" />
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5">
+        <rect x="1" y="59" width="328" height="14" />
+        <rect x="1" y="85" width="328" height="14" />
+      </g>
+      <g class="ex-fill" fill="currentColor">
+        <rect x="0" y="58" width="330" height="16" />
+        <rect x="0" y="84" width="330" height="16" />
+      </g>
+    </svg>
+  )
+}
+
+<style is:global>
+  .exhibit {
+    width: 100%;
+    height: auto;
+  }
+
+  .exhibit [class^='ex-'] {
+    transform-box: fill-box;
+    transition:
+      transform 420ms var(--ease-out-soft),
+      opacity 420ms;
+  }
+
+  .ex-drag {
+    transform-origin: center;
+    transform: translate(-232px, -8px) rotate(-9deg);
+  }
+  .plays:is(:hover, :focus-within) .ex-drag {
+    transform: none;
+  }
+
+  .ex-column {
+    transform-origin: left;
+  }
+  .plays:is(:hover, :focus-within) .ex-column {
+    transform: scaleX(2.28);
+  }
+  .plays:is(:hover, :focus-within) .ex-shift {
+    transform: translateX(156px);
+  }
+
+  .ex-migrate {
+    transform: translate(-230px, -124px);
+    fill: currentColor;
+  }
+  .plays:is(:hover, :focus-within) .ex-migrate {
+    transform: none;
+    fill: var(--hi-on-ink);
+  }
+
+  .plays:is(:hover, :focus-within) .ex-tab {
+    transform: translateX(210px);
+  }
+  .ex-page {
+    transform-origin: left;
+  }
+  .plays:is(:hover, :focus-within) .ex-page:nth-of-type(2) {
+    transform: scaleX(1.6);
+  }
+  .plays:is(:hover, :focus-within) .ex-page:nth-of-type(3) {
+    transform: scaleX(0.5);
+  }
+  .plays:is(:hover, :focus-within) .ex-page:nth-of-type(4) {
+    transform: translate(-95px, 84px) scale(1.93, 0.468);
+    transform-origin: left top;
+  }
+
+  .plays:is(:hover, :focus-within) .ex-ticks {
+    opacity: 0.18;
+  }
+
+  .plays:is(:hover, :focus-within) .ex-flow {
+    stroke-dasharray: 14 8;
+    animation: ex-flow 700ms linear infinite;
+  }
+  @keyframes ex-flow {
+    from {
+      stroke-dashoffset: 22;
+    }
+  }
+
+  .ex-caught {
+    transform-origin: center;
+  }
+  .plays:is(:hover, :focus-within) .ex-caught {
+    transform: scale(1.35);
+  }
+
+  .ex-fill {
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .plays:is(:hover, :focus-within) .ex-fill {
+    transform: none;
+  }
+</style>

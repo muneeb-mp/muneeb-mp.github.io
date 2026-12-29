@@ -1,0 +1,164 @@
+---
+import '../styles/global.css';
+import fontUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import { SITE, CONTACT } from '../data/site.ts';
+import type { Tone } from '../data/types.ts';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Absolute path, e.g. "/work/form-builder-framework". */
+  path: string;
+  /** Set on project pages so they are typed as articles rather than the profile. */
+  pageType?: 'website' | 'article';
+  /** Suppresses the site chrome for the printable resume. */
+  bare?: boolean;
+  noindex?: boolean;
+  /** Colour of the site header, so it joins the block below it. */
+  tone?: Tone;
+  /** Extra JSON-LD blocks, e.g. breadcrumbs and CreativeWork on project pages. */
+  schemas?: readonly object[];
+}
+
+const {
+  title,
+  description = SITE.metaDescription,
+  path,
+  pageType = 'website',
+  bare = false,
+  noindex = false,
+  tone,
+  schemas = [],
+} = Astro.props;
+
+/*
+ * `build.format: 'directory'` emits `/work/x/index.html`, and GitHub Pages
+ * redirects `/work/x` to `/work/x/`. Canonicals must therefore carry the slash,
+ * or every page advertises a URL that 301s — which reads to a crawler as a
+ * canonical pointing at a redirect. `/404` is excluded because it is served as
+ * a file, not a directory.
+ */
+const needsSlash = path !== '/' && path !== '/404' && !path.endsWith('/');
+const canonical = new URL(needsSlash ? `${path}/` : path, SITE.url).href;
+const ogImage = new URL(SITE.ogImage, SITE.url).href;
+const fullTitle = path === '/' ? `${SITE.name} — ${SITE.role}` : `${title} · ${SITE.name}`;
+
+/**
+ * Person schema describes the site's subject. Kept minimal and truthful: no
+ * awards, no invented affiliations, and `worksFor` is omitted because the
+ * employer is deliberately unnamed throughout the site.
+ */
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  jobTitle: SITE.role,
+  description: SITE.shortDescription,
+  url: SITE.url,
+  email: `mailto:${CONTACT.email}`,
+  address: { '@type': 'PostalAddress', addressCountry: 'IN' },
+  knowsAbout: [
+    'Software architecture',
+    'React',
+    'TypeScript',
+    'Node.js',
+    'Serverless systems',
+    'AWS',
+    'Frontend platform engineering',
+  ],
+  sameAs: CONTACT.links.map((l) => l.href),
+};
+---
+
+<!doctype html>
+<html lang={SITE.lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href={canonical} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content={pageType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.role}`} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={`${SITE.name} — ${SITE.role}`} />
+
+    <meta name="theme-color" content="#cfe3f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a2c50" media="(prefers-color-scheme: dark)" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!--
+      The font is the large majority of this page's weight, and without a preload
+      the browser cannot discover it until it has fetched and parsed the CSS —
+      two round-trips in.
+      Imported rather than hard-coded so the build hash cannot go stale.
+    -->
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+
+    <!--
+      Runs before first paint to avoid a flash of the wrong theme. Kept inline
+      and tiny for that reason; a deferred module would be too late.
+    -->
+    <script is:inline>
+      (function () {
+        // Marks that scripting is available, before first paint, so controls
+        // that need it can stay hidden without it.
+        document.documentElement.classList.add('js');
+        try {
+          var stored = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {
+          /* Private mode or blocked storage — the light default already applied. */
+        }
+      })();
+    </script>
+
+    <!-- is:inline because this is data, not code: Astro must not try to bundle it. -->
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    {
+      schemas.map((schema) => (
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
+  </head>
+
+  <body class="min-h-screen antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-accent focus:px-4 focus:py-2 focus:text-paper"
+    >
+      Skip to content
+    </a>
+
+    {!bare && <Header tone={tone} />}
+
+    <main id="main" tabindex="-1" class="focus:outline-none">
+      <slot />
+    </main>
+
+    {!bare && <Footer />}
+  </body>
+</html>

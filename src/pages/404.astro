@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS } from '../data/projects.ts';
+
+/**
+ * GitHub Pages serves /404.html for any unmatched path automatically, so this
+ * file is all that is needed — no redirect shim or hash-router workaround.
+ */
+const suggestions = PROJECTS.filter((p) => p.tier === 'flagship');
+---
+
+<BaseLayout
+  title="Page not found"
+  description="That page does not exist."
+  path="/404"
+  noindex
+>
+  <div class="border-b-4 border-ink bg-sky">
+    <div class="shell pt-16 pb-12 sm:pt-24 sm:pb-16">
+      <h1 class="text-[length:var(--text-title)] leading-[1.05]">That page does not exist.</h1>
+      <p class="prose-body mt-5 text-lg">
+        The link may be out of date, or the page may have moved. Here is the work most people are
+        looking for.
+      </p>
+    </div>
+  </div>
+
+  <div class="shell py-12 sm:py-16">
+    <ul class="space-y-8">
+      {
+        suggestions.map((project) => (
+          <li>
+            <h2 class="text-[length:var(--text-h3)] leading-snug">
+              <a href={`/work/${project.slug}/`} class="link-underline hover:text-accent-ink">
+                {project.title}
+              </a>
+            </h2>
+            <p class="prose-body mt-1.5">{project.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <a href="/" class="button mt-10">Back to the homepage</a>
+  </div>
+</BaseLayout>

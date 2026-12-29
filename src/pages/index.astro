@@ -1,0 +1,271 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectBlock from '../components/ProjectBlock.astro';
+import Structure from '../components/Structure.astro';
+import { PROJECTS } from '../data/projects.ts';
+import { APPROACH, HERO, LEADERSHIP, SKILLS, TIMELINE } from '../data/profile.ts';
+import { CONTACT } from '../data/site.ts';
+
+/* The wall, in reading order. Each course adds up to twelve columns, and the
+   joints do not line up from one course to the next. */
+const WALL = [
+  { slug: 'form-builder-framework', span: 'lg:col-span-7' },
+  { slug: 'enterprise-distribution-platform', span: 'lg:col-span-5' },
+  { slug: 'multi-app-frontend', span: 'lg:col-span-5' },
+  { slug: 'data-listing-framework', span: 'lg:col-span-7' },
+  { slug: 'batch-processing-rearchitecture', span: 'md:col-span-2 lg:col-span-12', wide: true },
+  { slug: 'serverless-lead-platform', span: 'md:col-span-2 lg:col-span-6' },
+  { slug: 'reconciliation-system', span: 'lg:col-span-3' },
+  { slug: 'insurance-web-platform', span: 'lg:col-span-3' },
+];
+
+const wall = WALL.map(({ slug, ...layout }) => {
+  const project = PROJECTS.find((p) => p.slug === slug);
+  if (!project) throw new Error(`WALL references unknown project "${slug}".`);
+  return { project, ...layout };
+});
+if (wall.length !== PROJECTS.length) {
+  throw new Error('Every project needs a place in WALL, or it is missing from the homepage.');
+}
+---
+
+<BaseLayout title="Home" path="/">
+  {/* `isolate` keeps the ground, which sits at z-index -1, above the sky. */}
+  <section class="isolate overflow-x-clip bg-sky">
+    <div class="shell pt-12 pb-14 sm:pt-16 lg:pb-16">
+      <h1 class="max-w-[17ch] text-[length:var(--text-display)] leading-none lg:max-w-[19ch]">
+        {HERO.headline}
+      </h1>
+      <div class="mt-7 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+        <p class="prose-body max-w-[56ch] text-lg">{HERO.standfirst}</p>
+        <div class="flex shrink-0 flex-wrap gap-3">
+          <a href="#work" class="button button-solid">See the work</a>
+          <a href="/resume/" class="button">Resume</a>
+        </div>
+      </div>
+    </div>
+    <Structure />
+  </section>
+
+  {/* ───────────────────────── Work ───────────────────────── */}
+  <section id="work" class="pt-14 sm:pt-20">
+    <h2 class="shell pb-8 text-[length:var(--text-display)] leading-none sm:pb-12">
+      What I built
+    </h2>
+    <div class="grid gap-1 md:grid-cols-2 lg:grid-cols-12">
+      {
+        wall.map(({ project, span, wide }) => (
+          <ProjectBlock project={project} class={span} wide={wide} />
+        ))
+      }
+    </div>
+  </section>
+
+  {/* ────────────────────── Experience ────────────────────── */}
+  <section id="experience" class="mt-1 bg-sky pt-14 sm:pt-20">
+    <div class="career">
+      <h2 class="shell max-w-none text-[length:var(--text-title)] leading-none">
+        <span class="block max-w-[11ch]">Trainee to lead in under four years</span>
+      </h2>
+      <ol class="stairs">
+        {
+          TIMELINE.map((entry, i) => (
+            <li
+              class:list={['step', i === TIMELINE.length - 1 ? 'tone-load' : 'tone-rest']}
+              style={`--i:${i}`}
+            >
+              <p>{entry.period}</p>
+              <h3 class="mt-1 text-xl leading-tight font-bold">{entry.title}</h3>
+              <p class="mt-2 leading-snug">{entry.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="border-t-4 border-ink bg-paper">
+      <dl class="shell grid gap-x-6 gap-y-8 py-10 sm:grid-cols-2 xl:grid-cols-4">
+        {
+          LEADERSHIP.map((item) => (
+            <div>
+              <dt class="text-lg font-bold">{item.title}</dt>
+              <dd class="mt-1 max-w-[44ch] leading-normal text-ink-soft">{item.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  {/* ─────────────────────── Approach ─────────────────────── */}
+  <section id="approach" class="tone-ink">
+    <div class="shell py-16 sm:py-28">
+      <h2 class="text-[length:var(--text-h2)]">How I decide</h2>
+      <dl class="mt-12 space-y-14 sm:mt-16 sm:space-y-20">
+        {
+          APPROACH.map((item) => (
+            <div class="grid gap-x-12 gap-y-4 lg:grid-cols-[1fr_24rem] lg:items-end">
+              <dt class="principle">{item.title}</dt>
+              <dd class="max-w-[44ch] text-lg leading-snug lg:pb-2">{item.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  {/* ──────────────────────── Skills ──────────────────────── */}
+  <section id="skills" class="overflow-x-clip pt-14 sm:pt-20">
+    <h2 class="shell pb-8 text-[length:var(--text-display)] leading-none sm:pb-12">
+      What I build with
+    </h2>
+    <dl class="bricks">
+      {
+        SKILLS.map((group) => (
+          <div class="contents">
+            <dt class="tone-load">{group.label}</dt>
+            {group.items.map((item) => (
+              <dd class="tone-rest">{item}</dd>
+            ))}
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {/* ──────────────────────── Contact ──────────────────────── */}
+  <section id="contact" class="tone-load mt-1">
+    <div class="shell pt-16 pb-12 sm:pt-28">
+      <h2 class="max-w-[24ch] text-[length:var(--text-h2)] leading-tight">
+        Happy to talk about architecture, frameworks, or a hard bug. Email is the fastest way to
+        reach me.
+      </h2>
+      <a href={`mailto:${CONTACT.email}`} class="email mt-8 sm:mt-12">{CONTACT.email}</a>
+      <button
+        type="button"
+        class="mt-8 min-h-12 cursor-pointer bg-rest px-6 text-lg font-bold text-on-rest"
+        data-copy-email
+        data-email={CONTACT.email}
+      >
+        Copy address
+      </button>
+
+      {/* The button keeps a stable accessible name; the transient result is
+          announced and shown here instead of by renaming the control.
+          `min-h` reserves the line so appearing text cannot shift the layout. */}
+      <p class="mt-3 min-h-6" role="status" aria-live="polite" data-copy-status></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Narrow screens: each step reaches further right than the one before. */
+  .stairs {
+    display: grid;
+    gap: 4px;
+    margin-top: 2.5rem;
+  }
+
+  .step {
+    width: calc(64% + var(--i) * 6%);
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  @media (min-width: 1200px) {
+    /* The heading sits in the empty corner above the low steps. */
+    .career {
+      display: grid;
+    }
+
+    .career > * {
+      grid-area: 1 / 1;
+    }
+
+    .stairs {
+      grid-template-columns: repeat(7, 1fr);
+      align-items: end;
+      margin-top: 0;
+      padding-top: 1rem;
+    }
+
+    .step {
+      width: auto;
+      height: calc(17rem + var(--i) * 4rem);
+      padding: 1rem;
+    }
+  }
+
+  .principle {
+    font-size: var(--text-title);
+    font-stretch: 118%;
+    font-weight: 720;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  /* Items grow to fill each course, so the wall has no ragged edge. */
+  .bricks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .bricks dt,
+  .bricks dd {
+    flex: 1 1 auto;
+    padding: 1.75rem 1rem 0.75rem;
+    font-size: clamp(1.0625rem, 1.6vw, 1.5rem);
+    font-weight: 650;
+    line-height: 1.1;
+  }
+
+  .bricks dt {
+    font-stretch: 114%;
+    font-weight: 720;
+  }
+
+  /* 26 characters, sized to run the width of the page. */
+  .email {
+    display: block;
+    width: fit-content;
+    font-size: 5.9vw;
+    font-stretch: 100%;
+    font-weight: 720;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-decoration: underline;
+    text-decoration-color: var(--color-rest);
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+  }
+
+  @media (min-width: 768px) {
+    .email {
+      font-size: min(6.2vw, 6rem);
+    }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+
+  button?.addEventListener('click', async () => {
+    const email = button.dataset.email;
+    if (!email || !status) return;
+
+    try {
+      await navigator.clipboard.writeText(email);
+      status.textContent = 'Email address copied to clipboard.';
+    } catch {
+      // Clipboard access can be refused outright. The address is visible in the
+      // adjacent link, so say what happened rather than failing silently.
+      status.textContent = 'Copy failed — the address is in the link beside this button.';
+    }
+
+    window.setTimeout(() => {
+      status.textContent = '';
+    }, 4000);
+  });
+</script>

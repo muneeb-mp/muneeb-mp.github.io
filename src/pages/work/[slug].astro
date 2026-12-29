@@ -1,0 +1,215 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Exhibit from '../../components/Exhibit.astro';
+import ProjectBlock from '../../components/ProjectBlock.astro';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+import { PROJECTS } from '../../data/projects.ts';
+import { CONTACT, SITE } from '../../data/site.ts';
+import type { EvidenceKind } from '../../data/types.ts';
+
+export const getStaticPaths = (() =>
+  PROJECTS.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }))) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+
+/* The 2,880 ticks need the full width; every other drawing sits beside the text. */
+const wideDrawing = project.slug === 'batch-processing-rearchitecture';
+
+const EVIDENCE_LABEL: Record<EvidenceKind, string> = {
+  source: 'From source',
+  history: 'From commit history',
+  attested: 'My own count',
+};
+
+/* One foundation and one project of another colour, so the two blocks never
+   merge into one. The `ink` project is left out: its drawing needs full width. */
+const others = PROJECTS.filter((p) => p.slug !== project.slug);
+const siblings = [
+  others.find((p) => p.tone === 'load')!,
+  others.find((p) => p.tone === 'rest' || p.tone === 'sky')!,
+];
+
+const pagePath = `/work/${project.slug}/`;
+const pageUrl = new URL(pagePath, SITE.url).href;
+
+/* Breadcrumbs render as a rich result and cost nothing — the trail already
+   exists visually as the "All work" back-link. */
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url },
+    { '@type': 'ListItem', position: 2, name: 'Work', item: new URL('/#work', SITE.url).href },
+    { '@type': 'ListItem', position: 3, name: project.title, item: pageUrl },
+  ],
+};
+
+const workSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: project.title,
+  headline: project.title,
+  description: project.summary,
+  url: pageUrl,
+  author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+  about: project.disciplines,
+  keywords: project.fullStack.join(', '),
+};
+---
+
+<BaseLayout
+  title={project.title}
+  description={project.summary}
+  path={pagePath}
+  pageType="article"
+  tone={project.tone}
+  schemas={[breadcrumbSchema, workSchema]}
+>
+  <article>
+    <header class:list={['plays', `tone-${project.tone}`]}>
+      <div class="shell pt-6 pb-12 sm:pb-20">
+        <a href="/#work" class="link-underline inline-block py-2">All work</a>
+        <h1 class="mt-6 max-w-[16ch] text-[length:var(--text-display)] leading-[0.98]">
+          {project.title}
+        </h1>
+        <div
+          class:list={[
+            'mt-10 grid gap-x-16 gap-y-12 sm:mt-16',
+            !wideDrawing && 'lg:grid-cols-2 lg:items-end',
+          ]}
+        >
+          <p class="max-w-[42ch] text-xl leading-snug sm:text-2xl">{project.summary}</p>
+          <div class:list={['w-full', !wideDrawing && 'max-w-[42rem] lg:justify-self-end']}>
+            <Exhibit slug={project.slug} wide={wideDrawing} />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="shell grid gap-x-16 gap-y-10 pt-12 sm:pt-16 lg:grid-cols-[7fr_5fr]">
+      {/* The same three takeaways the homepage shows, so someone who arrives
+          from there is not made to read four paragraphs to re-find them. */}
+      <ul class="list-[square] space-y-3 pl-5 text-lg leading-normal font-medium marker:text-accent">
+        {project.highlights.map((point) => <li>{point}</li>)}
+      </ul>
+
+      <dl class="grid grid-cols-[5rem_1fr] content-start gap-x-4 gap-y-3">
+        <dt class="font-semibold">Period</dt>
+        <dd class="text-ink-soft">{project.period}</dd>
+        <dt class="font-semibold">Focus</dt>
+        <dd class="text-ink-soft">{project.disciplines.join(', ')}</dd>
+        <dt class="font-semibold">Stack</dt>
+        <dd class="text-ink-soft">{project.fullStack.join(', ')}</dd>
+      </dl>
+    </div>
+
+    <div class="shell space-y-16 py-16 sm:space-y-20 sm:py-20">
+      <section class="split">
+        <h2>The problem</h2>
+        <p class="max-w-[60ch] text-xl leading-normal font-medium sm:text-2xl">{project.problem}</p>
+      </section>
+
+      <section>
+        <div class="split">
+          <h2>How it is put together</h2>
+          <p class="prose-body">{project.architecture}</p>
+        </div>
+        {project.diagram && <ArchitectureDiagram diagram={project.diagram} />}
+      </section>
+
+      <section class="split">
+        <h2>What I contributed</h2>
+        <div class="space-y-4">
+          <p class="prose-body">{project.contribution}</p>
+          {project.outcome && <p class="prose-body">{project.outcome}</p>}
+        </div>
+      </section>
+
+      <section class="split">
+        <h2>Engineering notes</h2>
+        <div class="space-y-10">
+          {
+            project.notes.map((note) => (
+              <div>
+                <h3 class="text-[length:var(--text-h3)] leading-snug">{note.title}</h3>
+                <p class="prose-body mt-3">{note.body}</p>
+
+                {note.snippet && (
+                  <figure class="mt-6">
+                    <pre class="overflow-x-auto bg-surface p-5 font-mono text-[0.8125rem] leading-relaxed" tabindex="0"><code>{note.snippet.code}</code></pre>
+                    {note.snippet.caption && (
+                      <figcaption class="mt-2 text-sm text-muted">{note.snippet.caption}</figcaption>
+                    )}
+                  </figure>
+                )}
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      {
+        project.caveat && (
+          <section class="split bg-rest p-6 text-on-rest sm:p-8">
+            <h2>What this does not do</h2>
+            <p class="max-w-[68ch] leading-relaxed">{project.caveat}</p>
+          </section>
+        )
+      }
+
+      <section class="split">
+        <h2>Where these claims come from</h2>
+        <div>
+          <p class="prose-body">
+            This is private work, so the repository is not something you can read. Here is how
+            each claim above was established.
+          </p>
+          <ul class="mt-6 space-y-4">
+            {
+              project.evidence.map((item) => (
+                <li class="flex flex-col gap-1 sm:flex-row sm:gap-6">
+                  <span class="shrink-0 font-semibold sm:w-44">{EVIDENCE_LABEL[item.kind]}</span>
+                  <span class="prose-body">{item.note}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <nav aria-label="More work">
+      <div class="grid gap-1 lg:grid-cols-[7fr_5fr]">
+        {siblings.map((sibling) => <ProjectBlock project={sibling} />)}
+      </div>
+      <div class="shell flex flex-wrap gap-3 py-10">
+        <a href="/#work" class="button">All work</a>
+        <a href={`mailto:${CONTACT.email}`} class="button button-solid">Email me</a>
+      </div>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .split {
+    display: grid;
+    /* minmax(0, …) lets a wide code block scroll instead of stretching the page. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 3rem;
+  }
+
+  .split h2 {
+    font-size: var(--text-h2);
+    line-height: 1.12;
+  }
+
+  @media (min-width: 1024px) {
+    .split {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+  }
+</style>

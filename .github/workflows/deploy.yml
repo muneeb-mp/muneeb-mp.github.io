@@ -1,0 +1,56 @@
+name: Deploy to GitHub Pages
+
+# Builds the static site and publishes it to Pages. Free for public repositories.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deployment at a time. Deliberately NOT cancel-in-progress: cancelling a
+# Pages deployment mid-flight can leave the environment in a stuck state, so a
+# newer push queues behind the running one instead of killing it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Version comes from `packageManager` in package.json. Passing `version`
+      # here as well makes this action fail with "Multiple versions specified".
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # `build` runs `astro check` first, so a type error fails the deploy
+      # rather than shipping a broken page.
+      - name: Build
+        run: pnpm build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

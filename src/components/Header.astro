@@ -1,0 +1,108 @@
+---
+import { NAV, SITE } from '../data/site.ts';
+import ThemeToggle from './ThemeToggle.astro';
+import type { Tone } from '../data/types.ts';
+
+interface Props {
+  tone?: Tone;
+}
+
+const { tone = 'sky' } = Astro.props;
+---
+
+<header
+  class:list={['sticky top-0 z-40', `tone-${tone}`]}
+  data-header
+>
+  <div class="shell flex h-16 items-center justify-between gap-4">
+    <a href="/" class="py-2 font-bold tracking-tight whitespace-nowrap sm:text-lg" aria-label={`${SITE.name}, home`}>
+      {SITE.name}
+    </a>
+
+    <div class="flex items-center gap-2">
+      <nav aria-label="Primary" class="hidden md:block">
+        <ul class="flex items-center gap-2">
+          {
+            NAV.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="px-3 py-2.5 font-medium decoration-2 underline-offset-[6px] hover:underline"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <ThemeToggle />
+
+      <button
+        type="button"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center p-2 md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-menu-button
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav
+    id="mobile-nav"
+    aria-label="Primary mobile"
+    class="pb-3 md:hidden"
+    hidden
+    data-mobile-nav
+  >
+    <ul class="shell flex flex-col py-2">
+      {
+        NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="block py-3 text-lg font-medium"
+              data-mobile-link
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const nav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+
+  if (button && nav) {
+    const setOpen = (open: boolean) => {
+      // `hidden` rather than a display class: it keeps the menu out of the
+      // accessibility tree, which a visibility-only toggle would not.
+      nav.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+
+    button.addEventListener('click', () => setOpen(nav.hidden));
+
+    nav.querySelectorAll('[data-mobile-link]').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !nav.hidden) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+  }
+</script>

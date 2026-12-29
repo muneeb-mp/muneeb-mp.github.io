@@ -1,0 +1,211 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTACT, SITE } from '../data/site.ts';
+import { SKILLS, experienceLabel } from '../data/profile.ts';
+import { EDUCATION, EMPLOYMENT, RESUME_PROJECTS, RESUME_SUMMARY } from '../data/resume.ts';
+
+/**
+ * Print-first page. Opening the browser's print dialog and choosing "Save as
+ * PDF" produces the CV — which means there is no separate PDF to regenerate and
+ * no risk of the document disagreeing with the site.
+ *
+ * Excluded from the sitemap (see astro.config.mjs) and marked noindex: this is a
+ * document to hand to someone, not a page to rank.
+ */
+const years = experienceLabel();
+---
+
+<BaseLayout title="Resume" path="/resume" noindex bare>
+  <div class="resume-actions mx-auto max-w-[52rem] px-6 py-6 print:hidden">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <a href="/" class="link-underline inline-block py-1.5 text-sm text-ink-soft">Back to site</a>
+      <button
+        type="button"
+        class="button button-solid cursor-pointer"
+        data-print
+      >
+        Save as PDF
+      </button>
+    </div>
+    <p class="mt-3 text-xs text-muted">
+      Or press Ctrl / Cmd + P. Choose “Save as PDF” as the destination and set margins to
+      “Default”; the layout prints in light colours whichever theme you are viewing in.
+    </p>
+  </div>
+
+  <div class="resume mx-auto max-w-[52rem] px-6 pb-20 print:max-w-none print:px-0 print:pb-0">
+    <header class="border-b border-line-strong pb-5">
+      <h1 class="text-4xl leading-none">{SITE.name}</h1>
+      <p class="mt-2 text-base text-ink-soft">{SITE.role}</p>
+      {/* Real anchors, not text: these stay clickable in the saved PDF. */}
+      <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.8rem] text-muted">
+        <li><a href={`mailto:${CONTACT.email}`} class="hover:text-accent-ink">{CONTACT.email}</a></li>
+        <li>{CONTACT.location}</li>
+        {
+          CONTACT.links.map((link) => (
+            <li>
+              <a href={link.href} class="hover:text-accent-ink">
+                {link.href.replace('https://', '')}
+              </a>
+            </li>
+          ))
+        }
+        <li>{years} experience</li>
+      </ul>
+    </header>
+
+    <section class="mt-6">
+      <p class="text-[0.9rem] leading-relaxed text-ink-soft">{RESUME_SUMMARY}</p>
+    </section>
+
+    <section class="mt-7">
+      <h2 class="resume-heading">Experience</h2>
+      {
+        EMPLOYMENT.map((job) => (
+          <div class="mt-4">
+            {/* One employer, one date range, an explicit title progression — then
+                the workstreams beneath it. Listing the workstreams as separate
+                roles made an ATS read two concurrent current jobs. */}
+            <div class="resume-item flex flex-wrap items-baseline justify-between gap-x-4">
+              <h3 class="text-[0.95rem] font-semibold">{job.employer}</h3>
+              <span class="text-[0.8rem] text-muted">{job.period}</span>
+            </div>
+            <p class="mt-0.5 text-[0.8rem] text-ink-soft">{job.progression}</p>
+
+            <div class="mt-3 space-y-5 border-l border-line pl-4">
+              {job.workstreams.map((stream) => (
+                <article>
+                  <div class="resume-lead flex flex-wrap items-baseline justify-between gap-x-4">
+                    <h4 class="text-[0.875rem] font-semibold">{stream.title}</h4>
+                    <span class="text-[0.8rem] text-muted">{stream.period}</span>
+                  </div>
+                  <ul class="mt-1.5 space-y-1.5">
+                    {stream.bullets.map((bullet) => (
+                      <li class="resume-item relative pl-4 text-[0.85rem] leading-snug text-ink-soft before:absolute before:left-0 before:top-[0.55em] before:h-[3px] before:w-[3px] before:rounded-full before:bg-accent before:content-['']">
+                        {bullet.text}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="mt-7">
+      <h2 class="resume-heading">Selected projects</h2>
+      <div class="mt-4 space-y-3">
+        {
+          RESUME_PROJECTS.map((project) => (
+            <article class="resume-item">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h3 class="text-[0.9rem] font-semibold">{project.title}</h3>
+                <span class="text-[0.8rem] text-muted">
+                  {project.stack.slice(0, 4).join(', ')}
+                </span>
+              </div>
+              <p class="mt-1 text-[0.85rem] leading-snug text-ink-soft">{project.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-7">
+      <h2 class="resume-heading">Technology</h2>
+      <dl class="mt-3 space-y-1.5">
+        {
+          SKILLS.map((group) => (
+            <div class="flex flex-col gap-x-3 sm:flex-row">
+              <dt class="shrink-0 text-[0.85rem] font-semibold sm:w-40">
+                {group.label}
+              </dt>
+              <dd class="text-[0.85rem] text-ink-soft">{group.items.join(', ')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="mt-7">
+      <h2 class="resume-heading">Education</h2>
+      <p class="mt-3 text-[0.85rem] text-ink-soft">{EDUCATION.degree}</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .resume-heading {
+    font-size: 1.0625rem;
+    color: var(--color-accent-ink);
+    border-bottom: 1px solid var(--color-line-strong);
+    padding-bottom: 0.375rem;
+  }
+
+  @media print {
+    /*
+     * Force the light palette on paper regardless of the visitor's theme.
+     *
+     * The attribute selectors are load-bearing, not decoration: `[data-theme]`
+     * has specificity (0,1,0) and would otherwise beat a bare `html` at
+     * (0,0,1) — media queries add none. A visitor in dark mode would then print
+     * near-white text onto white paper. Every token the dark block defines must
+     * be reset here or it keeps its dark value.
+     */
+    :global(html),
+    :global(html[data-theme='light']),
+    :global(html[data-theme='dark']) {
+      --color-paper: #ffffff;
+      --color-surface: #ffffff;
+      --color-ink: #111111;
+      --color-ink-soft: #2b2b2b;
+      --color-muted: #5a5a5a;
+      --color-line: #d9d9d9;
+      --color-line-strong: #9a9a9a;
+      --color-line-interactive: #66758c;
+      --color-accent: #7a1e2c;
+      --color-accent-ink: #7a1e2c;
+    }
+
+    /* Every size on this page is in rem, so this scales the document to two pages. */
+    :global(html) {
+      font-size: 14px;
+    }
+
+    :global(body) {
+      background: #ffffff !important;
+      color: #111111 !important;
+    }
+
+    @page {
+      margin: 11mm 13mm;
+    }
+
+    .resume {
+      font-size: 10.5pt;
+      /* Bullets are backgrounds, which browsers drop from print by default. */
+      print-color-adjust: exact;
+    }
+
+    /* Break between bullets, never inside one: keeping whole roles together
+       left gaps big enough to push the document onto a third page. */
+    .resume-item {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .resume-heading,
+    .resume-lead {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+  }
+</style>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-print]')?.addEventListener('click', () => {
+    window.print();
+  });
+</script>

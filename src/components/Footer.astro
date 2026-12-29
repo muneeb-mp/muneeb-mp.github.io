@@ -1,0 +1,28 @@
+---
+import { CONTACT, SITE } from '../data/site.ts';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-load pt-6 pb-10 text-on-load">
+  <div class="shell flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <p>&copy; {year} {SITE.name}, {CONTACT.location}</p>
+
+    <ul class="flex flex-wrap items-center gap-x-6">
+      {
+        [...CONTACT.links, { label: 'Email', href: `mailto:${CONTACT.email}` }].map((link) => (
+          <li>
+            <a
+              href={link.href}
+              rel={link.href.startsWith('http') ? 'me noopener noreferrer' : undefined}
+              target={link.href.startsWith('http') ? '_blank' : undefined}
+              class="link-underline inline-block py-2.5 hover:decoration-rest focus-visible:outline-on-load"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
