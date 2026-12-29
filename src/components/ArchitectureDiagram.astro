@@ -145,7 +145,7 @@ const describedEdges = diagram.edges.flatMap((edge) => {
       role="img"
       aria-labelledby={titleId}
       aria-describedby={descId}
-      class="mx-auto h-auto max-w-full min-w-[640px] text-ink"
+      class="mx-auto h-auto max-w-none text-ink xl:max-w-full"
     >
       <title id={titleId}>{diagram.caption}</title>
 
@@ -235,7 +235,7 @@ const describedEdges = diagram.edges.flatMap((edge) => {
 
   <figcaption class="mt-3 text-sm text-muted">
     {diagram.caption} Filled blocks are where work enters and leaves.
-    <span class="sm:hidden"> Scroll the diagram sideways to see all of it.</span>
+    <span class="xl:hidden"> Scroll the diagram sideways to see all of it.</span>
   </figcaption>
 
   {/*

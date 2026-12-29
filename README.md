@@ -13,7 +13,7 @@ Personal site and printable CV. Static, deployed to GitHub Pages.
 | **Astro 5** | Ships zero JavaScript by default. The site is almost entirely static content, so a framework runtime would be dead weight. Static output maps directly onto what GitHub Pages serves. |
 | **TypeScript (strict)** | All content is typed (`src/data/types.ts`), so a broken reference fails the build rather than rendering an empty section. |
 | **Tailwind CSS v4** | CSS-first configuration. Design tokens are declared once in `@theme` and consumed as utilities. |
-| **No UI framework** | Every interactive element here — theme toggle, mobile menu, the hero structure, copy-to-clipboard — is a handful of lines of DOM code. React was evaluated and removed: it would have shipped a runtime to render text that never changes. |
+| **No UI framework** | Every interactive element here — theme toggle, mobile menu, the hero structure, playing the project drawings on scroll for touch screens, copy-to-clipboard — is a handful of lines of DOM code. React was evaluated and removed: it would have shipped a runtime to render text that never changes. |
 | **Self-hosted variable font** | One `woff2` file (Archivo, variable on weight and width), no third-party request, no external dependency on a font CDN. |
 
 Total first-visit payload is roughly **160 KB** — HTML, CSS and one font. No external JavaScript requests: Astro inlines the few scripts directly into the HTML.

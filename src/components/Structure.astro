@@ -148,6 +148,16 @@ const towers = STRUCTURE.map((tower) => {
     display: inline-block;
   }
 
+  /* Stacked layout is mostly phones: make the one thing to tap look tappable. */
+  @media (max-width: 1023px) {
+    .ground button {
+      margin-top: 0.75rem;
+      padding-inline: 1.25rem;
+      border: 1.5px solid var(--color-ink);
+      text-decoration: none;
+    }
+  }
+
   /* The foundation sinks out of sight; everything above drops by its height,
      accelerating, and lands on a corner. */
   .is-removed .load {

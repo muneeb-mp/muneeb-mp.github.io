@@ -3,7 +3,8 @@
  * One drawing per project, each showing the problem that project solved.
  * Decorative: the summary beside it says the same thing in words. Colours come
  * from the surrounding tone (`currentColor` and `--hi`). Hovering or focusing
- * a `.plays` ancestor moves the drawing from "before" to "after".
+ * a `.plays` ancestor moves the drawing from "before" to "after"; on touch
+ * screens it plays once most of it has scrolled into view.
  */
 interface Props {
   slug: string;
@@ -18,7 +19,7 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 /* 60-second timer × 2 replicas = 2,880 checks a day, one tick each. */
 const TICKS = [
   { cols: 240, rows: 12, show: wide ? 'hidden md:block' : 'hidden' },
-  { cols: 72, rows: 40, show: wide ? 'md:hidden' : '' },
+  { cols: 90, rows: 32, show: wide ? 'md:hidden' : '' },
 ];
 ---
 
@@ -195,21 +196,26 @@ const TICKS = [
       opacity 420ms;
   }
 
+  /* A beat to see "before", mainly on project pages, where it plays on arrival. */
+  .is-playing .exhibit [class^='ex-'] {
+    transition-delay: 350ms;
+  }
+
   .ex-drag {
     transform-origin: center;
     transform: translate(-232px, -8px) rotate(-9deg);
   }
-  .plays:is(:hover, :focus-within) .ex-drag {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-drag {
     transform: none;
   }
 
   .ex-column {
     transform-origin: left;
   }
-  .plays:is(:hover, :focus-within) .ex-column {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-column {
     transform: scaleX(2.28);
   }
-  .plays:is(:hover, :focus-within) .ex-shift {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-shift {
     transform: translateX(156px);
   }
 
@@ -217,33 +223,33 @@ const TICKS = [
     transform: translate(-230px, -124px);
     fill: currentColor;
   }
-  .plays:is(:hover, :focus-within) .ex-migrate {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-migrate {
     transform: none;
     fill: var(--hi-on-ink);
   }
 
-  .plays:is(:hover, :focus-within) .ex-tab {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-tab {
     transform: translateX(210px);
   }
   .ex-page {
     transform-origin: left;
   }
-  .plays:is(:hover, :focus-within) .ex-page:nth-of-type(2) {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-page:nth-of-type(2) {
     transform: scaleX(1.6);
   }
-  .plays:is(:hover, :focus-within) .ex-page:nth-of-type(3) {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-page:nth-of-type(3) {
     transform: scaleX(0.5);
   }
-  .plays:is(:hover, :focus-within) .ex-page:nth-of-type(4) {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-page:nth-of-type(4) {
     transform: translate(-95px, 84px) scale(1.93, 0.468);
     transform-origin: left top;
   }
 
-  .plays:is(:hover, :focus-within) .ex-ticks {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-ticks {
     opacity: 0.18;
   }
 
-  .plays:is(:hover, :focus-within) .ex-flow {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-flow {
     stroke-dasharray: 14 8;
     animation: ex-flow 700ms linear infinite;
   }
@@ -256,7 +262,7 @@ const TICKS = [
   .ex-caught {
     transform-origin: center;
   }
-  .plays:is(:hover, :focus-within) .ex-caught {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-caught {
     transform: scale(1.35);
   }
 
@@ -264,7 +270,26 @@ const TICKS = [
     transform-origin: left;
     transform: scaleX(0);
   }
-  .plays:is(:hover, :focus-within) .ex-fill {
+  .plays:is(:hover, :focus-within, .is-playing) .ex-fill {
     transform: none;
   }
 </style>
+
+<script>
+  // Touch screens have no hover, so scrolling plays the drawings instead.
+  if (window.matchMedia('(hover: none)').matches) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting, intersectionRatio } of entries) {
+          const block = target.closest('.plays');
+          if (intersectionRatio >= 0.6) block?.classList.add('is-playing');
+          // Reset only once it is gone, so it never rewinds while being read.
+          else if (!isIntersecting) block?.classList.remove('is-playing');
+        }
+      },
+      // The bottom of the screen does not count, so "before" is seen on the way in.
+      { rootMargin: '0px 0px -25% 0px', threshold: [0, 0.6] },
+    );
+    document.querySelectorAll('.exhibit').forEach((drawing) => observer.observe(drawing));
+  }
+</script>
