@@ -210,6 +210,12 @@ import { wall } from '../data/wall.ts';
     max-width: 42rem;
   }
 
+  @media (min-width: 1536px) {
+    .approach :global(svg) {
+      max-width: 54rem;
+    }
+  }
+
   .principle {
     font-size: clamp(1.75rem, 3.3vw, 3.25rem);
     font-stretch: 116%;
@@ -255,7 +261,7 @@ import { wall } from '../data/wall.ts';
 
   @media (min-width: 768px) {
     .email {
-      font-size: min(6.2vw, 6rem);
+      font-size: min(6.2vw, 7.5rem);
     }
   }
 </style>

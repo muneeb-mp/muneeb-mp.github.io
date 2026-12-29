@@ -86,6 +86,15 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Past 1920px (a huge screen, or the browser zoomed out) every rem grows
+     with the window, so the blocks keep their proportions instead of emptying.
+     The height limit stops ultrawide screens from getting oversized text. */
+  @media screen and (min-width: 1920px) {
+    html {
+      font-size: max(100%, min(100vw / 120, 100vh / 52));
+    }
+  }
+
   /* Smooth only within a page. Set on the first click, so arriving from
      another page at `/#work` jumps straight there. */
   html.smooth {
@@ -164,8 +173,6 @@
 @layer components {
   .shell {
     width: 100%;
-    max-width: 96rem;
-    margin-inline: auto;
     padding-inline: 1.25rem;
   }
 

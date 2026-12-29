@@ -14,7 +14,7 @@ const { project, wide = false, class: className = '' } = Astro.props;
 
 {/* The heading link stretches over the whole block, so the block is the target. */}
 <article class:list={['project-block plays', `tone-${project.tone}`, className]}>
-  <div class:list={['drawing', !wide && 'max-w-[42rem]']}>
+  <div class:list={['drawing', !wide && 'max-w-[42rem] min-[1536px]:max-w-[54rem]']}>
     <Exhibit slug={project.slug} wide={wide} />
   </div>
   <div class={wide ? 'lg:grid lg:grid-cols-2 lg:items-end lg:gap-12' : undefined}>

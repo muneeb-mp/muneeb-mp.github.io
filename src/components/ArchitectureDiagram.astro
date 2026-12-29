@@ -140,8 +140,7 @@ const describedEdges = diagram.edges.flatMap((edge) => {
   >
     <svg
       viewBox={`0 0 ${canvasW} ${canvasH}`}
-      width={canvasW}
-      height={canvasH}
+      style={`width: ${canvasW / 16}rem`}
       role="img"
       aria-labelledby={titleId}
       aria-describedby={descId}
